@@ -1,0 +1,6 @@
+{
+  "passRate": 0.9,
+  "model": "claude-opus-5-5",
+  "recordedAt": "2026-12-03",
+  "notes": "Initial 90% release gate for Stockroom Inventory (25 prompts covering staff and manager workflows plus all 4 widgets). Update after the first live staging eval run."
+}

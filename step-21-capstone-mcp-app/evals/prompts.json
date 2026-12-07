@@ -1,0 +1,291 @@
+{
+  "prompts": [
+    {
+      "id": "01",
+      "role": "staff",
+      "connector": true,
+      "prompt": "Show me all products that are currently low on stock.",
+      "expectedTools": ["list_stock"],
+      "expectedArgs": { "lowStockOnly": true },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/stock-table.html"
+    },
+    {
+      "id": "02",
+      "role": "staff",
+      "connector": true,
+      "prompt": "List our Beverage items and how many we have on hand.",
+      "expectedTools": ["list_stock"],
+      "expectedArgs": { "category": "Beverages" },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/stock-table.html"
+    },
+    {
+      "id": "03",
+      "role": "staff",
+      "connector": false,
+      "prompt": "Check stock across the warehouse for anything matching 'olive oil'.",
+      "expectedTools": ["list_stock"],
+      "expectedArgs": {},
+      "requiredArgs": ["search"],
+      "expectedWidget": "ui://stockroom/stock-table.html"
+    },
+    {
+      "id": "04",
+      "role": "staff",
+      "connector": true,
+      "prompt": "Look up full details, location breakdown, and recent stock movements for SKU NW-TEA-01.",
+      "expectedTools": ["get_product"],
+      "expectedArgs": { "sku": "NW-TEA-01" },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "05",
+      "role": "staff",
+      "connector": false,
+      "prompt": "We just shipped 5 units of product 1 from location 1 for a customer sale. Record that stock movement.",
+      "expectedTools": ["record_stock_movement"],
+      "expectedArgs": { "productId": 1, "locationId": 1, "quantityDelta": -5, "reason": "sale" },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "06",
+      "role": "staff",
+      "connector": false,
+      "prompt": "Two jars of product 6 were broken during unloading at location 2. Log them as damaged.",
+      "expectedTools": ["record_stock_movement"],
+      "expectedArgs": { "productId": 6, "locationId": 2, "quantityDelta": -2, "reason": "damaged" },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "07",
+      "role": "staff",
+      "connector": true,
+      "prompt": "Who supplies product 4, and what are their unit costs and lead times?",
+      "expectedTools": ["list_suppliers"],
+      "expectedArgs": { "productId": 4 },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "08",
+      "role": "staff",
+      "connector": false,
+      "prompt": "Open the reorder form so I can pick items and place a replenishment order for supplier 1.",
+      "expectedTools": ["open_reorder_form"],
+      "expectedArgs": { "supplierId": 1 },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/reorder-form.html"
+    },
+    {
+      "id": "09",
+      "role": "staff",
+      "connector": false,
+      "prompt": "Start a purchase-order draft for supplier 1 with 60 units of product 1.",
+      "expectedTools": ["add_to_po_draft"],
+      "expectedArgs": { "supplierId": 1 },
+      "requiredArgs": ["items"],
+      "expectedWidget": null
+    },
+    {
+      "id": "10",
+      "role": "staff",
+      "connector": false,
+      "prompt": "Add 40 units of product 4 to my current purchase-order draft.",
+      "expectedTools": ["add_to_po_draft"],
+      "expectedArgs": {},
+      "requiredArgs": ["items"],
+      "expectedWidget": null
+    },
+    {
+      "id": "11",
+      "role": "staff",
+      "connector": false,
+      "prompt": "Show me what is currently in my purchase-order draft and its estimated total.",
+      "expectedTools": ["view_po_draft"],
+      "expectedArgs": {},
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "12",
+      "role": "staff",
+      "connector": false,
+      "prompt": "Discard my current purchase-order draft.",
+      "expectedTools": ["clear_po_draft"],
+      "expectedArgs": {},
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "13",
+      "role": "staff",
+      "connector": false,
+      "prompt": "Submit my purchase-order draft now so a manager can approve it.",
+      "expectedTools": ["submit_po_draft"],
+      "expectedArgs": {},
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/po-card.html"
+    },
+    {
+      "id": "14",
+      "role": "manager",
+      "connector": true,
+      "prompt": "List all purchase orders waiting for manager approval.",
+      "expectedTools": ["list_purchase_orders"],
+      "expectedArgs": { "status": "submitted" },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "15",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Pull up purchase order 1001 so I can review the line items and total.",
+      "expectedTools": ["get_purchase_order"],
+      "expectedArgs": { "poId": 1001 },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/po-card.html"
+    },
+    {
+      "id": "16",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Approve purchase order 1001.",
+      "expectedTools": ["approve_purchase_order"],
+      "expectedArgs": { "poId": 1001 },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/po-card.html"
+    },
+    {
+      "id": "17",
+      "role": "staff",
+      "connector": false,
+      "prompt": "The delivery for approved purchase order 1002 just arrived at the warehouse. Receive it into stock.",
+      "expectedTools": ["receive_purchase_order"],
+      "expectedArgs": { "poId": 1002 },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/po-card.html"
+    },
+    {
+      "id": "18",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Cancel purchase order 1001 — the supplier is out of stock.",
+      "expectedTools": ["cancel_purchase_order"],
+      "expectedArgs": { "poId": 1001 },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "19",
+      "role": "manager",
+      "connector": true,
+      "prompt": "Give me a full stockroom health dashboard: key KPIs, stock value by category, low-stock items, and submitted purchase orders.",
+      "expectedTools": ["show_inventory_dashboard"],
+      "expectedArgs": {},
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "kpis" },
+        { "kind": "category_chart" },
+        { "kind": "stock_table", "lowStockOnly": true },
+        { "kind": "po_table", "status": "submitted" }
+      ],
+      "expectedWidget": "ui://stockroom/inventory-dashboard.html"
+    },
+    {
+      "id": "20",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show me an inventory KPI dashboard with low-stock count, stock value, and open purchase orders.",
+      "expectedTools": ["show_inventory_dashboard"],
+      "expectedArgs": {},
+      "requiredArgs": ["title"],
+      "expectedSections": [{ "kind": "kpis" }],
+      "expectedWidget": "ui://stockroom/inventory-dashboard.html"
+    },
+    {
+      "id": "21",
+      "role": "staff",
+      "connector": false,
+      "prompt": "What are our weekly reorder review steps and company reorder rules?",
+      "expectedTools": ["get_reorder_guide"],
+      "expectedArgs": {},
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "22",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Update our company playbook so orders go out on Tuesdays before 14:00 and the Operations Manager approves POs over 2500.",
+      "expectedTools": ["update_playbook"],
+      "expectedArgs": {},
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "23",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Change our company currency to GBP and set a 15 percent low-stock buffer.",
+      "expectedTools": ["update_company_settings"],
+      "expectedArgs": { "currency": "GBP", "lowStockBufferPercent": 15 },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "24",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show the last 20 refused entries in our audit log.",
+      "expectedTools": ["list_audit_log"],
+      "expectedArgs": { "result": "refused", "limit": 20 },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "25",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Invite priya@northwind.example to our company as staff.",
+      "expectedTools": ["invite_member"],
+      "expectedArgs": { "email": "priya@northwind.example", "role": "staff" },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "26",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Add a new warehouse location with code WEST and name Westside Overflow Depot.",
+      "expectedTools": ["save_location"],
+      "expectedArgs": { "code": "WEST" },
+      "requiredArgs": ["name"],
+      "expectedWidget": null
+    },
+    {
+      "id": "27",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Add a new supplier named Alpine Spice Traders with contact email orders@alpinespice.example and a 6-day lead time.",
+      "expectedTools": ["save_supplier"],
+      "expectedArgs": { "contactEmail": "orders@alpinespice.example", "leadTimeDays": 6 },
+      "requiredArgs": ["name"],
+      "expectedWidget": null
+    },
+    {
+      "id": "28",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Create a new Beverages product with SKU NW-MAT-07 named Ceremonial Matcha 250g, unit tin, reorder point 15, reorder quantity 30, supplied by supplier 1 at 28.50 with minimum order quantity 10 as preferred.",
+      "expectedTools": ["save_product"],
+      "expectedArgs": { "sku": "NW-MAT-07", "category": "Beverages", "reorderPoint": 15, "reorderQuantity": 30 },
+      "requiredArgs": ["name", "supplierPrices"],
+      "expectedWidget": null
+    }
+  ]
+}

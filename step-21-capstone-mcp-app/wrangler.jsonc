@@ -1,0 +1,141 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Local default configuration (used by `npm run dev` and Vitest).
+  // Deployments always target `--env staging` or `--env production` below.
+  "name": "learn-mcp-step-21",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  // Bundles the widgets before every dev run and deploy.
+  "build": { "command": "npm run build:widgets", "watch_dir": "widgets" },
+  // Bundle skill markdown files as text while keeping Wrangler's default .html text rule active.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    }
+  },
+  // Local development overrides secrets in .dev.vars.
+  "vars": {
+    "BETTER_AUTH_URL": "http://localhost:8787"
+  },
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "REQUEST_STATE_SECRET"] },
+  // Local dummy IDs for dev and Vitest only. Real IDs live in env.staging and env.production.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000021" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-21-local-auth",
+      "database_id": "00000000-0000-0000-0000-000000000021",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] }
+  ],
+
+  // Wrangler does not inherit bindings or vars into environments,
+  // so every binding is declared explicitly in both staging and production.
+  "env": {
+    "staging": {
+      "name": "learn-mcp-step-21-staging",
+      "workers_dev": true,
+      "observability": {
+        "enabled": true,
+        "redact_query_string": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "invocation_logs": true,
+          "persist": true
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true
+        }
+      },
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.REPLACE_WITH_SUBDOMAIN.workers.dev"
+      },
+      "secrets": { "required": ["BETTER_AUTH_SECRET", "REQUEST_STATE_SECRET"] },
+      // Fresh staging Neon branch for Stockroom Inventory (query caching must be off).
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "REPLACE_WITH_STAGING_HYPERDRIVE_ID" }
+      ],
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-21-staging-auth",
+          "database_id": "REPLACE_WITH_STAGING_AUTH_DB_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          { "name": "USER_STATE", "class_name": "UserState" }
+        ]
+      }
+    },
+
+    "production": {
+      "name": "learn-mcp-step-21",
+      "workers_dev": true,
+      // Uncomment once your domain is on Cloudflare, and update BETTER_AUTH_URL to https://inventory.stockroom.example.com:
+      // "routes": [{ "pattern": "inventory.stockroom.example.com", "custom_domain": true }],
+      "observability": {
+        "enabled": true,
+        "redact_query_string": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "invocation_logs": true,
+          "persist": true
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true
+        }
+      },
+      "vars": {
+        "BETTER_AUTH_URL": "https://learn-mcp-step-21.translate-worker.workers.dev"
+      },
+      "secrets": { "required": ["BETTER_AUTH_SECRET", "REQUEST_STATE_SECRET"] },
+      // Fresh production Neon database or branch for Stockroom Inventory (query caching must be off).
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "5b0d81871de7462b9dd627088cc26413" }
+      ],
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-21-production-auth",
+          "database_id": "4ae3f39c-e927-4729-b5c6-9199ee1a643c",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          { "name": "USER_STATE", "class_name": "UserState" }
+        ]
+      }
+    }
+  }
+}
