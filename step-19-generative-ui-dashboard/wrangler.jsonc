@@ -1,0 +1,292 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Local default configuration (used by `npm run dev` and Vitest).
+  // Deployments always target `--env staging` or `--env production` below.
+  "name": "learn-mcp-step-19",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  // Bundles the widgets before every dev run and deploy.
+  "build": { "command": "npm run build:widgets", "watch_dir": "widgets" },
+  // Bundle skill markdown files as text while keeping Wrangler's default .html text rule active.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    }
+  },
+  // Local development overrides secrets in .dev.vars.
+  "vars": { "BETTER_AUTH_URL": "http://localhost:8787" },
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "REQUEST_STATE_SECRET"] },
+  // Local dummy IDs for dev and Vitest only. Real IDs live in env.staging and env.production.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "00000000000000000000000000000019" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "10000000000000000000000000000019" }
+  ],
+  "ai": { "binding": "AI" },
+  "kv_namespaces": [{ "binding": "CACHE", "id": "00000000000000000000000000000019" }],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-19-local-auth",
+      "database_id": "00000000-0000-0000-0000-000000000019",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "EVENT_SUBSCRIPTIONS", "class_name": "EventSubscriptions" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["EventSubscriptions"] }
+  ],
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-19-order-imports" },
+      { "binding": "EVENTS", "queue": "learn-mcp-step-19-events" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-19-order-imports",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "retry_delay": 30,
+        "dead_letter_queue": "learn-mcp-step-19-order-imports-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-19-order-imports-dlq",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 20,
+        "retry_delay": 300
+      },
+      {
+        "queue": "learn-mcp-step-19-events",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 4,
+        "retry_delay": 10,
+        "dead_letter_queue": "learn-mcp-step-19-events-dlq"
+      },
+      {
+        "queue": "learn-mcp-step-19-events-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "retry_delay": 60
+      }
+    ]
+  },
+  // Local default defines no deployed cron trigger; only production registers the cron.
+  "triggers": { "crons": [] },
+  "workflows": [
+    {
+      "name": "learn-mcp-step-19-sales-reports",
+      "binding": "SALES_REPORTS",
+      "class_name": "GenerateSalesReport"
+    }
+  ],
+
+  // Wrangler does not inherit bindings, vars, queues, workflows, or triggers into environments,
+  // so every binding is declared explicitly in both staging and production.
+  "env": {
+    "staging": {
+      "name": "learn-mcp-step-19-staging",
+      "workers_dev": true,
+      "observability": {
+        "enabled": true,
+        "redact_query_string": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "invocation_logs": true,
+          "persist": true
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true
+        }
+      },
+      "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-19-staging.REPLACE_WITH_SUBDOMAIN.workers.dev" },
+      "secrets": { "required": ["BETTER_AUTH_SECRET", "REQUEST_STATE_SECRET"] },
+      // Staging Neon branch (query caching must be off). Replace each placeholder ID before deploying.
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "REPLACE_WITH_STAGING_HYPERDRIVE_ID" },
+        { "binding": "HYPERDRIVE_ENTERPRISE", "id": "REPLACE_WITH_STAGING_HYPERDRIVE_ENTERPRISE_ID" }
+      ],
+      "ai": { "binding": "AI" },
+      "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_STAGING_CACHE_KV_ID" }],
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-19-staging-auth",
+          "database_id": "REPLACE_WITH_STAGING_AUTH_DB_ID",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          { "name": "USER_STATE", "class_name": "UserState" },
+          { "name": "EVENT_SUBSCRIPTIONS", "class_name": "EventSubscriptions" }
+        ]
+      },
+      "queues": {
+        "producers": [
+          { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-19-staging-order-imports" },
+          { "binding": "EVENTS", "queue": "learn-mcp-step-19-staging-events" }
+        ],
+        "consumers": [
+          {
+            "queue": "learn-mcp-step-19-staging-order-imports",
+            "max_batch_size": 5,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "retry_delay": 30,
+            "dead_letter_queue": "learn-mcp-step-19-staging-order-imports-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-19-staging-order-imports-dlq",
+            "max_batch_size": 5,
+            "max_batch_timeout": 5,
+            "max_retries": 20,
+            "retry_delay": 300
+          },
+          {
+            "queue": "learn-mcp-step-19-staging-events",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 4,
+            "retry_delay": 10,
+            "dead_letter_queue": "learn-mcp-step-19-staging-events-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-19-staging-events-dlq",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "retry_delay": 60
+          }
+        ]
+      },
+      // Free plan allows 5 cron triggers per account, so staging has none (see RELEASE.md to run by hand).
+      "triggers": { "crons": [] },
+      "workflows": [
+        {
+          "name": "learn-mcp-step-19-staging-sales-reports",
+          "binding": "SALES_REPORTS",
+          "class_name": "GenerateSalesReport"
+        }
+      ]
+    },
+
+    "production": {
+      "name": "learn-mcp-step-19",
+      "workers_dev": true,
+      // Uncomment once your domain is on Cloudflare, and update BETTER_AUTH_URL to https://mcp.stockroom.example.com:
+      // "routes": [{ "pattern": "mcp.stockroom.example.com", "custom_domain": true }],
+      "observability": {
+        "enabled": true,
+        "redact_query_string": true,
+        "logs": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "invocation_logs": true,
+          "persist": true
+        },
+        "traces": {
+          "enabled": true,
+          "head_sampling_rate": 1,
+          "persist": true
+        }
+      },
+      "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-19.learn-mcp-azeem-2.workers.dev" },
+      "secrets": { "required": ["BETTER_AUTH_SECRET", "REQUEST_STATE_SECRET"] },
+      // Production Neon branch (query caching must be off). Replace each placeholder ID before deploying.
+      "hyperdrive": [
+        { "binding": "HYPERDRIVE", "id": "a06e2a56ce634805adb3c5e7d817fc83" },
+        { "binding": "HYPERDRIVE_ENTERPRISE", "id": "fe8da725ccfa40e3ba843251ae2f376a" }
+      ],
+      "ai": { "binding": "AI" },
+      "kv_namespaces": [{ "binding": "CACHE", "id": "dfca9bf951d246c8a576b141b827ee9e" }],
+      "d1_databases": [
+        {
+          "binding": "AUTH_DB",
+          "database_name": "learn-mcp-step-19-production-auth",
+          "database_id": "950bd670-b2a2-4d7c-8e11-3ff4df75557a",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "durable_objects": {
+        "bindings": [
+          { "name": "USER_STATE", "class_name": "UserState" },
+          { "name": "EVENT_SUBSCRIPTIONS", "class_name": "EventSubscriptions" }
+        ]
+      },
+      "queues": {
+        "producers": [
+          { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-19-order-imports" },
+          { "binding": "EVENTS", "queue": "learn-mcp-step-19-events" }
+        ],
+        "consumers": [
+          {
+            "queue": "learn-mcp-step-19-order-imports",
+            "max_batch_size": 5,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "retry_delay": 30,
+            "dead_letter_queue": "learn-mcp-step-19-order-imports-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-19-order-imports-dlq",
+            "max_batch_size": 5,
+            "max_batch_timeout": 5,
+            "max_retries": 20,
+            "retry_delay": 300
+          },
+          {
+            "queue": "learn-mcp-step-19-events",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 4,
+            "retry_delay": 10,
+            "dead_letter_queue": "learn-mcp-step-19-events-dlq"
+          },
+          {
+            "queue": "learn-mcp-step-19-events-dlq",
+            "max_batch_size": 10,
+            "max_batch_timeout": 5,
+            "max_retries": 3,
+            "retry_delay": 60
+          }
+        ]
+      },
+      // Sweeps any outbox events whose initial queue send failed after commit.
+      // Only production registers this cron because Cloudflare's free plan allows five per account.
+      "triggers": {
+        "crons": ["0 */6 * * *"]
+      },
+      "workflows": [
+        {
+          "name": "learn-mcp-step-19-sales-reports",
+          "binding": "SALES_REPORTS",
+          "class_name": "GenerateSalesReport"
+        }
+      ]
+    }
+  }
+}
