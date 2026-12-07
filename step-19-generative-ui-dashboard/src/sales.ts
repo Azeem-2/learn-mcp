@@ -50,15 +50,15 @@ const kpiMeta: Record<KpiMetric, { label: string; format: KpiCard["format"] }> =
 export async function readSalesSummary(
   query: Query,
   orgId: string,
-  { groupBy, from, to }: { groupBy: GroupBy; from?: string; to?: string },
+  { groupBy, from, to, customer, product }: { groupBy: GroupBy; from?: string; to?: string; customer?: string; product?: string },
 ): Promise<SalesSummary> {
   const { key, order } = groups[groupBy];
   const found = await query<SalesRow & { total: number }>(
     `SELECT ${key} AS name, count(DISTINCT order_id)::integer AS orders, sum(item.quantity)::float8 AS units, ${revenue},
       round(sum(sum(item.quantity * item.unit_price)) OVER (), 2)::float8 AS total
-      ${lines} AND ($2::date IS NULL OR order_date >= $2) AND ($3::date IS NULL OR order_date <= $3)
+      ${lines} AND ($2::date IS NULL OR order_date >= $2) AND ($3::date IS NULL OR order_date <= $3) AND ($4::text IS NULL OR strpos(lower(customers.name), lower($4)) > 0) AND ($5::text IS NULL OR strpos(lower(products.name), lower($5)) > 0)
       GROUP BY 1${groupBy === "customer" ? ", customer_id" : ""} ORDER BY ${order} LIMIT 25`,
-    [orgId, from, to],
+    [orgId, from, to, customer ?? null, product ?? null],
   );
   const totalRevenue = Number(found[0]?.total ?? 0);
   const rows: SalesRow[] = found.map(({ total: _, ...row }) => ({
@@ -77,7 +77,7 @@ type KpiQueryRow = Record<KpiMetric, number>;
 export async function readSalesKpis(
   query: Query,
   orgId: string,
-  { from, to, metrics }: { from?: string; to?: string; metrics: readonly KpiMetric[] },
+  { from, to, metrics, customer, product }: { from?: string; to?: string; metrics: readonly KpiMetric[]; customer?: string; product?: string },
 ): Promise<KpiCard[]> {
   const [row] = await query<KpiQueryRow>(
     `SELECT
@@ -86,8 +86,8 @@ export async function readSalesKpis(
       coalesce(sum(item.quantity), 0)::float8 AS units,
       coalesce(round(sum(item.quantity * item.unit_price) / nullif(count(DISTINCT order_id), 0), 2), 0)::float8 AS average_order_value,
       count(DISTINCT customer_id)::integer AS active_customers
-      ${lines} AND ($2::date IS NULL OR order_date >= $2) AND ($3::date IS NULL OR order_date <= $3)`,
-    [orgId, from, to],
+      ${lines} AND ($2::date IS NULL OR order_date >= $2) AND ($3::date IS NULL OR order_date <= $3) AND ($4::text IS NULL OR strpos(lower(customers.name), lower($4)) > 0) AND ($5::text IS NULL OR strpos(lower(products.name), lower($5)) > 0)`,
+    [orgId, from, to, customer ?? null, product ?? null],
   );
   return metrics.map((metric) => ({
     metric,

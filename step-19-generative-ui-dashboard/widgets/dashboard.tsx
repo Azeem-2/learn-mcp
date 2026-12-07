@@ -20,6 +20,8 @@ export type DashboardData = {
   title: string;
   from: string | null;
   to: string | null;
+  customer?: string | null;
+  product?: string | null;
   sections: DashboardSection[];
 };
 
@@ -60,6 +62,8 @@ export function buildDashboardArgs(
     title: data.title,
     ...(from ? { from } : {}),
     ...(to ? { to } : {}),
+    ...(data.customer ? { customer: data.customer } : {}),
+    ...(data.product ? { product: data.product } : {}),
     sections,
   };
 }
@@ -127,6 +131,11 @@ export function Dashboard({ first, app }: { first: DashboardData; app: App }) {
     <div className="dashboard">
       <header className="dashboard-head">
         <h1>{safeText(board.title)}</h1>
+        {(board.customer || board.product) && (
+          <p className="quiet">
+            Showing only {[board.customer ? `customer "${safeText(board.customer)}"` : "", board.product ? `product "${safeText(board.product)}"` : ""].filter(Boolean).join(" and ")}
+          </p>
+        )}
         <div className="toolbar" role="group" aria-label="Date range">
           <label className="field-inline">
             <span>From</span>
