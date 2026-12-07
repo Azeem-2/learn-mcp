@@ -73,18 +73,18 @@
         }
       },
       "vars": {
-        "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.REPLACE_WITH_SUBDOMAIN.workers.dev"
+        "BETTER_AUTH_URL": "https://learn-mcp-step-21-staging.learn-mcp-azeem-3.workers.dev"
       },
       "secrets": { "required": ["BETTER_AUTH_SECRET", "REQUEST_STATE_SECRET"] },
-      // Fresh staging Neon branch for Stockroom Inventory (query caching must be off).
+      // Staging database `stockroom_inventory_staging` on its own Neon branch, in a separate Cloudflare account (query caching must be off).
       "hyperdrive": [
-        { "binding": "HYPERDRIVE", "id": "REPLACE_WITH_STAGING_HYPERDRIVE_ID" }
+        { "binding": "HYPERDRIVE", "id": "f6d4fe4ecce946f0be150f4708905fb3" }
       ],
       "d1_databases": [
         {
           "binding": "AUTH_DB",
           "database_name": "learn-mcp-step-21-staging-auth",
-          "database_id": "REPLACE_WITH_STAGING_AUTH_DB_ID",
+          "database_id": "cc59f07d-5e18-4b5e-b1a2-95a938d21088",
           "migrations_dir": "migrations"
         }
       ],

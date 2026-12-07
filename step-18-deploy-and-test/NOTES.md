@@ -7,7 +7,7 @@ https://learn-mcp-step-18.learn-mcp-azeem-2.workers.dev/mcp
 ## About this step
 
 - **Personal explanation:** I set up separate staging and production resources and a release flow with an isolation check and human approval. The database migrations are meant to work while old and new code overlap.
-- **Done when:** Both environments deployed and production health passed. The staging isolation script still hit the Worker CPU limit, so the full release path wasn't verified.
+- **Done when:** Both environments deployed and production health passed. On 7 December 2026 the staging isolation check also passed against the deployed staging server.
 - **Learning goal:** I wanted to learn how to release changes without giving staging access to production data or breaking the old version.
 - **Custom domain:** The workers.dev URL already let me deploy and test the connector in both chat apps, so I used it for the bootcamp.
 - **Project defence link** (end of a milestone):
@@ -50,7 +50,7 @@ To let CI deploy, follow the comment at the top of `step-18.yml`. Until then it 
 | Sign-in on the Workers Free plan | FAILED at times on 4 December 2026, then worked again. Cloudflare allows about 10 ms of CPU per request, and this server's sign-in needs over 100 ms, so it sometimes refuses with error 1102 |
 | Production deploy | PASSED, 4 December 2026. It went out without staging, because the free plan has no Hyperdrive connections left for it |
 | Staging deploy (6 December 2026) | PASSED. `learn-mcp-step-18-staging.learn-mcp-azeem-3.workers.dev`, on a separate Cloudflare account and its own Neon branch `step-18-staging` |
-| `npm run test:staging` | BLOCKED. On the Workers Free plan Cloudflare refused its calls with error 1102 (CPU limit), four times over ten minutes |
+| `npm run test:staging` | PASSED on 7 December 2026: "Staging cross-tenant isolation check PASSED across all read-only tools, drafts, skills, events, tasks, and audit rows", with Test A's and Test B's companies on staging (tokens from the real sign-in flow). Three fixes were needed. The saved staging URL and tokens were placeholders, so real ones were added to `.dev.vars`. The check read each skill's name from the wrong field, so it never saw the company playbook; it now reads `frontmatter.name`. And the Workers Free plan allows about 10 ms of CPU per request while this server uses 20 to 60 ms, so Cloudflare refuses some requests with HTTP 503 (error 1102); the check now retries those, except a call that adds to a draft. On 6 December, and again after several runs in a row on 7 December, Cloudflare refused every request; redeploying the same code ended that |
 | `GET /health` on production, 6 December 2026 | PASSED: HTTP 200, `{"status":"ok","version":"1.0.0"}` |
 | `TESTPLAN.md` setup checks and widget 1 (`orders-table`) in claude.ai and ChatGPT, 6 December 2026 | PASSED: sign-in, company picker (Test A's company) and tools loaded in both. "Show our recent orders in a table" called `list_orders` and drew the orders-table widget with the latest 10 orders (1253 to 1235) and a next page |
 | CI on GitHub (`.github/workflows/step-18.yml`), the typecheck, architecture and tests job | PASSED on 7 December 2026, after the push of commit 7a312dd (`ci-passing.png`). Its staging and production deploy jobs were skipped, because they run only when started by hand |
