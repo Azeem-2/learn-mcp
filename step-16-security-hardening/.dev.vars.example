@@ -1,0 +1,5 @@
+# Copy to .dev.vars (never commit it). Create the secret with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-a-random-secret
+REQUEST_STATE_SECRET=replace-with-another-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+# Add EMBEDDER=test to work without Workers AI. Searches then match words, not meaning.
