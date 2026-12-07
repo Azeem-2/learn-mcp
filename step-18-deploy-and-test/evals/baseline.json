@@ -1,0 +1,6 @@
+{
+  "passRate": 0.9,
+  "model": "claude-opus-5-5",
+  "recordedAt": "2026-12-03",
+  "notes": "Initial minimum pass rate before the first live staging eval run. Update after measuring a higher staging baseline."
+}

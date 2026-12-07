@@ -1,0 +1,80 @@
+https://learn-mcp-step-18.learn-mcp-azeem-2.workers.dev/mcp
+
+# Step 18 — Deploy and test
+
+**Status:** DEPLOYED on 4 December 2026 (production only). Part of the test plan run in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
+
+## For you to write
+
+- **Personal explanation:** I set up separate staging and production resources and a release flow with an isolation check and human approval. The database migrations are meant to work while old and new code overlap.
+- **Done when:** Both environments deployed and production health passed. The staging isolation script still hit the Worker CPU limit, so the full release path wasn't verified.
+- **Learning goal:** I wanted to learn how to release changes without giving staging access to production data or breaking the old version.
+- **Project defence link** (end of a milestone):
+- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
+
+## How a release works
+
+1. Every push runs the tests.
+2. A push to `main` deploys to staging. There, CI checks that two companies can't see each other's data, then runs the evals.
+3. If both pass, a person approves the production deploy.
+
+Staging and production share nothing: each has its own Worker, databases, cache and queues. `scripts/check-config.ts` stops a deploy if they share something or if a placeholder is left.
+
+| File | What it's for |
+| --- | --- |
+| [`RELEASE.md`](RELEASE.md) | Release checklist, and how to practise a rollback |
+| [`TESTPLAN.md`](TESTPLAN.md) | Every tool and widget to try in each client |
+| `.github/workflows/step-18.yml` | The release steps above |
+
+## Set it up
+
+Create these for **staging** and again for **production**, then replace the placeholders in `wrangler.jsonc`:
+
+1. One D1 database, one KV namespace, one Neon branch with its enterprise database, two Hyperdrive configs with caching off, and the four queues named in `wrangler.jsonc`.
+2. The secrets `BETTER_AUTH_SECRET` and `REQUEST_STATE_SECRET`, different in each environment.
+3. Run `npm run migrate:staging` and `npm run deploy:staging`. Do the same for production.
+
+To let CI deploy, follow the comment at the top of `step-18.yml`. Until then it only runs the tests.
+
+**Access tokens last one hour.** CI needs two fresh ones just before each release.
+
+## Test results (3 December 2026, local)
+
+| Check | Result |
+| --- | --- |
+| Typecheck, architecture check and config check | PASSED |
+| `npm test` | PASSED, 208 tests |
+| Planted bugs: environments share a resource, placeholders are deployed, empty lists count as isolated, shared members go unnoticed, `/health` shows a setting, a worse eval result passes | PASSED, 6 of 6 caught |
+| `npm audit`, and a dry run of both environments | PASSED |
+| Two test people from two companies on the deployed server: an import (9 rows saved, 3 refused with reasons), a report with approval, and events. The other company couldn't see the import, approve the report or reuse a confirmation | PASSED, 4 December 2026 |
+| Sign-in on the Workers Free plan | FAILED at times on 4 December 2026, then worked again. Cloudflare allows about 10 ms of CPU per request, and this server's sign-in needs over 100 ms, so it sometimes refuses with error 1102 |
+| Production deploy | PASSED, 4 December 2026. It went out without staging, because the free plan has no Hyperdrive connections left for it |
+| Staging deploy (6 December 2026) | PASSED. `learn-mcp-step-18-staging.learn-mcp-azeem-3.workers.dev`, on a separate Cloudflare account and its own Neon branch `step-18-staging` |
+| `npm run test:staging` | BLOCKED. On the Workers Free plan Cloudflare refused its calls with error 1102 (CPU limit), four times over ten minutes |
+| `GET /health` on production, 6 December 2026 | PASSED: HTTP 200, `{"status":"ok","version":"1.0.0"}` |
+| `TESTPLAN.md` setup checks and widget 1 (`orders-table`) in claude.ai and ChatGPT, 6 December 2026 | PASSED: sign-in, company picker (Test A's company) and tools loaded in both. "Show our recent orders in a table" called `list_orders` and drew the orders-table widget with the latest 10 orders (1253 to 1235) and a next page |
+| The rest of `TESTPLAN.md`, Claude Desktop, evals, the practice rollback, CI on GitHub | NOT RUN |
+
+Two tests were changed after that full run, because they would have failed once the placeholders were replaced. Their file passes.
+
+## Test in Claude and ChatGPT after deploying
+
+Work through `TESTPLAN.md` against production.
+
+Screenshots: `claude.png` and `chatgpt.png`, showing production passing the test plan.
+
+## Prepare your defence
+
+Follow one release through the code: `.github/workflows/step-18.yml`, `scripts/check-config.ts`, then `compareTenantSnapshots` in `scripts/staging-isolation.ts`.
+
+Questions to practise: Why do migrations run before the new code? What can't a rollback undo? Why must the isolation check fail when both companies have no data? Why does a person approve production?
+
+## Cost
+
+Two of everything in step 17 except the timer, which only production has. The free plan allows 10 Hyperdrive configs and 10 D1 databases for the whole account.
+
+## Reflection
+
+What I learned: I learned that two empty test accounts don't prove their data is isolated.  
+What was hard and how I got past it: The hardest part was getting staging running with limited resources. A separate account and Neon branch let it deploy, but the CPU limit still blocked the test.  
+What I will learn next on my own: I want to run the complete staging check and practice a rollback before relying on the release process.
