@@ -1,0 +1,55 @@
+import type { McpRequestContext } from "@modelcontextprotocol/server";
+import { forTenant } from "./database";
+import type { Query } from "./database";
+import { findMembership } from "./membership";
+import type { Role } from "./membership";
+
+// Who is calling, for which company. Built only by resolveTenant, never from tool input.
+export type Tenant = { orgId: string; userId: string; role: Role; tier: "shared" | "enterprise"; database: string };
+
+// Looks up which database holds a company's data. Used by resolveTenant and background refusal paths.
+export async function tenantRoute(env: Env, orgId: string): Promise<Pick<Tenant, "tier" | "database">> {
+  const [route] = await forTenant(env.HYPERDRIVE.connectionString, { orgId }, (query) =>
+    query<Pick<Tenant, "tier" | "database">>("SELECT tier, database FROM tenants WHERE org_id = $1", [orgId]));
+  return route ?? { tier: "shared", database: "HYPERDRIVE" };
+}
+
+// The company and user IDs come from a verified token or a TenantEnvelope. Role and tier are looked up
+// every time, so a removal or demotion takes effect on the next call. Null means "no longer a member".
+export async function resolveTenant(env: Env, { orgId, userId }: { orgId: unknown; userId: unknown }): Promise<Tenant | null> {
+  if (typeof userId !== "string") return null;
+  const membership = await findMembership(env.AUTH_DB, userId, orgId);
+  if (!membership) return null;
+  return { userId, ...membership, ...(await tenantRoute(env, membership.orgId)) };
+}
+
+// The tenant router: runs queries in the company's own database, as that company. Tools never know which.
+export function inTenantDatabase<T>(env: Env, tenant: Pick<Tenant, "orgId" | "database">, work: (query: Query) => Promise<T>): Promise<T> {
+  const binding = env[tenant.database as "HYPERDRIVE"] as Hyperdrive | undefined;
+  // Never fall back to the shared database: an enterprise company's rows must not land there.
+  if (!binding) throw new Error("This company's database binding is missing.");
+  return forTenant(binding.connectionString, tenant, work);
+}
+
+export function tenantOf({ authInfo }: McpRequestContext): Tenant {
+  const tenant = authInfo?.extra?.tenant as Tenant | undefined;
+  if (!tenant) throw new Error("An MCP server was requested without a verified tenant.");
+  return tenant;
+}
+
+// ":" separates the parts of a name, so no part may contain it.
+function name(...parts: string[]) {
+  if (!parts.every((part) => /^[\w-]+$/.test(part))) throw new Error("Unexpected character in a tenant name.");
+  return parts.join(":");
+}
+
+// KV keys and cache entries.
+export const tenantKey = ({ orgId }: Pick<Tenant, "orgId">, ...parts: string[]) => name("org", orgId, ...parts);
+// Durable Objects that hold one person's state in one company.
+export const tenantObjectName = ({ orgId, userId }: Pick<Tenant, "orgId" | "userId">) => name("org", orgId, "user", userId);
+// Durable Objects that hold company-wide state, such as webhook subscriptions.
+export const tenantCompanyObjectName = ({ orgId }: Pick<Tenant, "orgId">, purpose: string) => name("org", orgId, purpose);
+
+// Travels with background work. Its handler calls resolveTenant again before touching data.
+export type TenantEnvelope = { orgId: string; userId: string; requestId: string };
+export const tenantEnvelope = ({ orgId, userId }: Tenant): TenantEnvelope => ({ orgId, userId, requestId: crypto.randomUUID() });
