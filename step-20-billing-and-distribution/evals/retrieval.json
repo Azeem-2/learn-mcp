@@ -1,0 +1,21 @@
+{
+  "questions": [
+    { "company": "standard", "question": "How much can I knock off the price before I need my boss to sign?", "expect": "discounts:1" },
+    { "company": "standard", "question": "A shop wants its money back for boxes it never opened. Is that allowed?", "expect": "returns:1" },
+    { "company": "standard", "question": "Some jars arrived broken. What does the customer have to do?", "expect": "returns:2" },
+    { "company": "standard", "question": "When do we stop shipping to a customer who hasn't paid?", "expect": "credit-terms:3" },
+    { "company": "standard", "question": "Is shipping free for big purchases?", "expect": "discounts:3" },
+    { "company": "standard", "question": "How many holidays do employees get each year?", "expect": "abstain" },
+    { "company": "strict", "question": "How much can I knock off the price before I need my boss to sign?", "expect": "discounts:1" },
+    { "company": "strict", "question": "A shop wants its money back for boxes it never opened. Is that allowed?", "expect": "returns:1" },
+    { "company": "strict", "question": "Some jars arrived broken. What does the customer have to do?", "expect": "returns:2" },
+    { "company": "strict", "question": "How long does an established customer have to pay a bill?", "expect": "credit-terms:2" },
+    { "company": "strict", "question": "What happens if someone pays us late?", "expect": "credit-terms:3" },
+    { "company": "strict", "question": "Which laptop should new staff order?", "expect": "abstain" }
+  ],
+  "productCodeQuestions": [
+    { "company": "standard", "question": "Can SAF-001 be returned?", "words": "SAF-001", "expect": "returns:3" },
+    { "company": "strict", "question": "Can I discount OLV-500?", "words": "OLV-500", "expect": "discounts:3" },
+    { "company": "strict", "question": "What are the rules for TEA-250?", "words": "TEA-250", "expect": "returns:3" }
+  ]
+}

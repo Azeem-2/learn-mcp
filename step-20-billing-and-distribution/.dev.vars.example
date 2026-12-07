@@ -1,0 +1,19 @@
+# Copy to .dev.vars (never commit it). Create the secret with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-a-random-secret
+REQUEST_STATE_SECRET=replace-with-another-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+# Add EMBEDDER=test to work without Workers AI. Searches then match words, not meaning.
+
+# Stripe test mode only (sk_test_... or rk_test_...; live keys are refused). Leave blank to run without billing:
+STRIPE_SECRET_KEY=sk_test_replace_with_your_stripe_test_key
+STRIPE_WEBHOOK_SECRET=whsec_replace_with_your_stripe_webhook_secret
+STRIPE_PRICE_TEAM=price_replace_with_team_test_price_id
+STRIPE_PRICE_BUSINESS=price_replace_with_business_test_price_id
+# Set to true for a listed ChatGPT plugin (keeps limits, drops upgrade links and plan promotion):
+CHATGPT_LISTING=false
+
+# Evals and staging isolation check (used by `npm run evals` and `npm run test:staging`, not by the Worker):
+ANTHROPIC_API_KEY=replace-with-your-anthropic-api-key
+STAGING_MCP_URL=https://learn-mcp-step-20-staging.your-subdomain.workers.dev/mcp
+STAGING_TOKEN=replace-with-company-a-staging-bearer-token
+STAGING_TOKEN_B=replace-with-company-b-staging-bearer-token

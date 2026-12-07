@@ -1,0 +1,268 @@
+{
+  "prompts": [
+    {
+      "id": "01",
+      "role": "manager",
+      "connector": true,
+      "prompt": "How did we do in Q2 2026 (2026-04-01 to 2026-06-30)? Show headline KPIs, our monthly trend, and revenue by product on one dashboard.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": { "from": "2026-04-01", "to": "2026-06-30" },
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "kpis" },
+        { "kind": "chart", "groupBy": "month" },
+        { "kind": "chart", "groupBy": "product" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "02",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Prepare a monthly sales review dashboard for Q2 2026 (2026-04-01 to 2026-06-30) with KPIs, monthly trend, top customers, and recent orders.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": { "from": "2026-04-01", "to": "2026-06-30" },
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "kpis" },
+        { "kind": "chart", "groupBy": "month" },
+        { "kind": "chart", "groupBy": "customer" },
+        { "kind": "table" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "03",
+      "role": "manager",
+      "connector": true,
+      "prompt": "Build a revenue drivers dashboard for H1 2026 (2026-01-01 to 2026-06-30) combining headline KPIs with revenue charts by product and by customer.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": { "from": "2026-01-01", "to": "2026-06-30" },
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "kpis" },
+        { "kind": "chart", "groupBy": "product" },
+        { "kind": "chart", "groupBy": "customer" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "04",
+      "role": "manager",
+      "connector": true,
+      "prompt": "Give me a dashboard for customer Harbor in 2026 (2026-01-01 to 2026-12-31) with KPIs, a customer revenue chart, and a table of Harbor's orders.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": { "from": "2026-01-01", "to": "2026-12-31" },
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "kpis" },
+        { "kind": "chart", "groupBy": "customer" },
+        { "kind": "table" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "05",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show our saved 2026 year-end sales report alongside live KPIs and recent orders on one dashboard.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": {},
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "report", "year": 2026 },
+        { "kind": "kpis" },
+        { "kind": "table" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "06",
+      "role": "manager",
+      "connector": true,
+      "prompt": "Give me an executive KPI overview dashboard for 2026-01-01 to 2026-03-31 showing revenue, orders, units, and average order value.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": { "from": "2026-01-01", "to": "2026-03-31" },
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "kpis" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "07",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show a product drill-down dashboard for Saffron from 2026-01-01 to 2026-06-30 with KPIs, revenue by product, and orders containing Saffron.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": { "from": "2026-01-01", "to": "2026-06-30" },
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "kpis" },
+        { "kind": "chart", "groupBy": "product" },
+        { "kind": "table" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "08",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show a Q3 2026 dashboard (2026-07-01 to 2026-09-30) with KPIs and a monthly revenue chart.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": { "from": "2026-07-01", "to": "2026-09-30" },
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "kpis" },
+        { "kind": "chart", "groupBy": "month" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "09",
+      "role": "staff",
+      "connector": false,
+      "prompt": "Show a sales check-in dashboard combining a monthly revenue chart and the 10 latest orders from 2026-01-01 to 2026-06-30.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": { "from": "2026-01-01", "to": "2026-06-30" },
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "chart", "groupBy": "month" },
+        { "kind": "table" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "10",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show our saved 2025 sales report next to our 2026 monthly revenue trend on one dashboard.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": {},
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "report", "year": 2025 },
+        { "kind": "chart", "groupBy": "month" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "11",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show a dashboard of top customers and their recent orders across all dates.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": {},
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "chart", "groupBy": "customer" },
+        { "kind": "table" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "12",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show our saved 2026 year-end report together with headline KPIs on a single dashboard.",
+      "expectedTools": ["show_dashboard"],
+      "expectedArgs": {},
+      "requiredArgs": ["title"],
+      "expectedSections": [
+        { "kind": "report", "year": 2026 },
+        { "kind": "kpis" }
+      ],
+      "expectedWidget": "ui://stockroom/dashboard.html"
+    },
+    {
+      "id": "13",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show a single revenue chart by product from 2026-04-01 to 2026-06-30.",
+      "expectedTools": ["get_sales_summary"],
+      "expectedArgs": { "groupBy": "product", "from": "2026-04-01", "to": "2026-06-30" },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/sales-chart.html"
+    },
+    {
+      "id": "14",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Show just a monthly revenue chart from 2026-01-01 to 2026-06-30.",
+      "expectedTools": ["get_sales_summary"],
+      "expectedArgs": { "groupBy": "month", "from": "2026-01-01", "to": "2026-06-30" },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/sales-chart.html"
+    },
+    {
+      "id": "15",
+      "role": "staff",
+      "connector": true,
+      "prompt": "Browse our recent orders for product Oil in a paginated table.",
+      "expectedTools": ["list_orders"],
+      "expectedArgs": { "product": "Oil" },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/orders-table.html"
+    },
+    {
+      "id": "16",
+      "role": "staff",
+      "connector": false,
+      "prompt": "I want to place a new order, open the order form so I can pick the customer and products.",
+      "expectedTools": ["open_order_form"],
+      "expectedArgs": {},
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/order-form.html"
+    },
+    {
+      "id": "17",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Generate a durable multi-year sales report covering 2025 through 2026.",
+      "expectedTools": ["generate_sales_report"],
+      "expectedArgs": { "fromYear": 2025, "toYear": 2026 },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/task-status.html"
+    },
+    {
+      "id": "18",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Check the progress of sales report run 22222222-2222-4222-8222-222222222222.",
+      "expectedTools": ["get_report_status"],
+      "expectedArgs": { "runId": "22222222-2222-4222-8222-222222222222" },
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/task-status.html"
+    },
+    {
+      "id": "19",
+      "role": "manager",
+      "connector": false,
+      "prompt": "Which customers have gone quiet and haven't ordered recently?",
+      "expectedTools": ["answer_business_question"],
+      "expectedArgs": { "question": "quiet_customers" },
+      "requiredArgs": [],
+      "expectedWidget": null
+    },
+    {
+      "id": "20",
+      "role": "staff",
+      "connector": false,
+      "prompt": "What is our company policy on discounts without manager approval?",
+      "expectedTools": ["search_sales_policy"],
+      "expectedArgs": {},
+      "requiredArgs": ["question"],
+      "expectedWidget": null
+    },
+    {
+      "id": "21",
+      "role": "staff",
+      "connector": true,
+      "prompt": "Show our company's current plan and monthly tool-call usage.",
+      "expectedTools": ["get_my_plan"],
+      "expectedArgs": {},
+      "requiredArgs": [],
+      "expectedWidget": "ui://stockroom/plan-status.html"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+# The tests run on every push. The deploy jobs do nothing until you set this up:
+# 1. Create the two GitHub Environments and the secrets below. Add required reviewers to
+#    "production" first: GitHub creates a missing environment without any protection.
+# 2. Set the repository variable STEP_20_DEPLOY to "true".
+#
+# STAGING_TOKEN and STAGING_TOKEN_B are access tokens and last one hour. Put in fresh ones just
+# before merging to main. If they expired, replace them and run the failed job again.
+#
+# Required GitHub Environments (Settings -> Environments):
+# - staging
+# - production (enable "Required reviewers" so a person approves every production deploy)
+#
+# Required GitHub Secrets (scoped to their respective environment):
+# - staging: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, STAGING_DATABASE_URL,
+#            STAGING_DATABASE_URL_ENTERPRISE (optional), STAGING_MCP_URL,
+#            STAGING_TOKEN, STAGING_TOKEN_B, ANTHROPIC_API_KEY
+# - production: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, PRODUCTION_DATABASE_URL,
+#               PRODUCTION_DATABASE_URL_ENTERPRISE (optional), PRODUCTION_MCP_URL
+
+name: Step 20 — Verify, Stage, and Release
+
+on:
+  push:
+    paths:
+      - "step-20-billing-and-distribution/**"
+      - ".github/workflows/step-20.yml"
+  pull_request:
+    paths:
+      - "step-20-billing-and-distribution/**"
+      - ".github/workflows/step-20.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs on every push and pull request touching this folder with zero secrets.
+  verify:
+    name: Typecheck, Architecture, and Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: step-20-billing-and-distribution
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+
+      - run: npm ci
+
+      - name: Typecheck
+        env:
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgres://a:b@127.0.0.1:1/x
+          CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE: postgres://a:b@127.0.0.1:1/x
+        run: npm run typecheck
+
+      - name: Architecture boundary check
+        run: bash scripts/check-architecture.sh
+
+      - name: Workers test suite
+        run: npm test
+
+      - name: Retrieval evals (offline)
+        run: npm run eval:retrieval:test
+
+      - name: Bundle dry-run (staging and production)
+        run: |
+          npx wrangler deploy --dry-run --env staging --outdir .wrangler/dry-staging
+          npx wrangler deploy --dry-run --env production --outdir .wrangler/dry-production
+
+  # Runs only on pushes to main. One staging deploy at a time.
+  deploy-staging:
+    name: Deploy and Verify Staging
+    needs: [verify]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STEP_20_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    concurrency:
+      group: step-20-deploy-staging
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-20-billing-and-distribution
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+
+      - run: npm ci
+
+      - name: Apply staging migrations (D1 and Neon)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          DATABASE_URL_ENTERPRISE: ${{ secrets.STAGING_DATABASE_URL_ENTERPRISE }}
+        run: npm run migrate:staging
+
+      - name: Deploy Worker to staging
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy:staging
+
+      - name: Check staging /health
+        env:
+          STAGING_MCP_URL: ${{ secrets.STAGING_MCP_URL }}
+        run: |
+          node --input-type=module -e '
+            const healthUrl = new URL("/health", process.env.STAGING_MCP_URL).href;
+            const res = await fetch(healthUrl);
+            if (!res.ok) throw new Error(`Staging /health returned ${res.status}`);
+            const body = await res.json();
+            if (body.status !== "ok" || !body.version) throw new Error("Unexpected /health payload");
+            console.log(`Staging healthy: version ${body.version}`);
+          '
+
+      - name: Cross-tenant isolation check on staging
+        env:
+          STAGING_MCP_URL: ${{ secrets.STAGING_MCP_URL }}
+          STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
+          STAGING_TOKEN_B: ${{ secrets.STAGING_TOKEN_B }}
+        run: npm run test:staging
+
+      - name: Tool and widget evals against staging (gated on evals/baseline.json)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          STAGING_MCP_URL: ${{ secrets.STAGING_MCP_URL }}
+          STAGING_TOKEN: ${{ secrets.STAGING_TOKEN }}
+        run: npm run evals
+
+      - name: Upload eval results for reviewer
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: step-20-staging-evals
+          path: step-20-billing-and-distribution/evals/results.md
+          if-no-files-found: ignore
+
+  # Requires manual approval in the GitHub "production" environment. One production deploy at a time.
+  deploy-production:
+    name: Deploy to Production
+    needs: [deploy-staging]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.STEP_20_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production
+    concurrency:
+      group: step-20-deploy-production
+      cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: step-20-billing-and-distribution
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: step-20-billing-and-distribution/package-lock.json
+
+      - run: npm ci
+
+      - name: Apply production migrations (D1 and Neon)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          DATABASE_URL_ENTERPRISE: ${{ secrets.PRODUCTION_DATABASE_URL_ENTERPRISE }}
+        run: npm run migrate:production
+
+      - name: Deploy Worker to production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npm run deploy:production
+
+      - name: Check production /health
+        env:
+          PRODUCTION_MCP_URL: ${{ secrets.PRODUCTION_MCP_URL }}
+        run: |
+          node --input-type=module -e '
+            const healthUrl = new URL("/health", process.env.PRODUCTION_MCP_URL).href;
+            const res = await fetch(healthUrl);
+            if (!res.ok) throw new Error(`Production /health returned ${res.status}`);
+            const body = await res.json();
+            if (body.status !== "ok" || !body.version) throw new Error("Unexpected /health payload");
+            console.log(`Production healthy: version ${body.version}`);
+          '
