@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  "observability": {
+    "enabled": false
+  },
+  // Local development overrides this in .dev.vars. BETTER_AUTH_SECRET is a Wrangler secret.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-07.translate-worker.workers.dev" },
+  "secrets": { "required": ["BETTER_AUTH_SECRET"] },
+  // Placeholder IDs: replace each with the real one after creating the resource (see NOTES.md).
+  // Neon, through Hyperdrive. Query caching must be off (see NOTES.md).
+  // HYPERDRIVE is the shared database. Each enterprise company adds one binding for its own database.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "a3ee6f7cec3f43139ab107dd932ec5ee" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "256331d54f474d57bb681aeaeca1bc3f" }
+  ],
+  // Cached company settings.
+  "kv_namespaces": [{ "binding": "CACHE", "id": "426689b4b8e44b88975c14bf0801aec5" }],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-07-auth",
+      "database_id": "e201983e-5330-49ae-9fee-99cf2fb6b62d",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
