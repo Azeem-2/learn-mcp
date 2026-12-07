@@ -7,7 +7,7 @@ https://learn-mcp-step-17.learn-mcp-azeem-2.workers.dev/mcp
 ## About this step
 
 - **Personal explanation:** I added automated checks, prompts that test which tool the model chooses, and structured logs. The architecture check also catches code that bypasses the normal database access path.
-- **Done when:** The 196 local tests passed, deliberate failures were caught, and the connector-based eval passed. GitHub CI, the API eval, and a real trace still needed checking.
+- **Done when:** The 196 local tests passed, deliberate failures were caught, and the connector-based eval passed. GitHub CI passed on 7 December 2026 (`ci-passing.png`). The API eval and a real trace still need checking.
 - **Learning goal:** I wanted to learn how to tell apart a code bug, a bad tool choice, and a problem that only appears in a live request.
 
 ## Where things are

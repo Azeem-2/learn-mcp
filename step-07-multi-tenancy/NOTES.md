@@ -55,7 +55,8 @@ npm run db:copy-demo -- <second company> DATABASE_URL_ENTERPRISE
 | `npm audit` and `wrangler deploy --dry-run` | PASSED |
 | Two test people signed in to the deployed server and called its tools, one company in the shared database and one in its own. The second couldn't open the first's order | PASSED, 4 December 2026 |
 | Claude | PASSED on 6 December 2026: signed in as Test A, it named Test A's company and the admin role, and listed only that company's latest five orders |
-| ChatGPT | PASSED on 6 December 2026: the same answer through the Step 07 plugin (one company, admin, the same five orders). The cross-company refusal was not repeated in the chat apps; it is covered by the two-person check above |
+| ChatGPT | PASSED on 6 December 2026: the same answer through the Step 07 plugin (one company, admin, the same five orders) |
+| Cross-company refusal in the chat apps | PASSED on 8 December 2026. Both companies number their orders from 1001, so every number Test A tries also exists in its own company. To test a real cross-company lookup, I added one order, 9001, to the other company (`demo`) only, with the owner connection. Signed in as Test A, Claude found no order 9001 (`claude-cross-company.png`), and ChatGPT called `get_order` with `orderId: 9001` and got "Order 9001 was not found" (`chatgpt-cross-company.png`). The server gave the same answer it gives for a number that doesn't exist, so it doesn't reveal that the order exists elsewhere |
 
 An independent AI review found no way for a tool call to reach another company's business data. It did find eight defects, and all are fixed:
 

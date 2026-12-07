@@ -10,7 +10,7 @@
   // Local development overrides this in .dev.vars. BETTER_AUTH_SECRET is a Wrangler secret.
   "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-08.translate-worker.workers.dev" },
   "secrets": { "required": ["BETTER_AUTH_SECRET"] },
-  // Placeholder IDs: replace each with the real one after creating the resource (see NOTES.md).
+  // The IDs of this deployment's own resources. A fork creates its own and puts their IDs here (see NOTES.md).
   // Neon, through Hyperdrive. Query caching must be off (see NOTES.md).
   // HYPERDRIVE is the shared database. Each enterprise company adds one binding for its own database.
   "hyperdrive": [

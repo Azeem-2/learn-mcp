@@ -22,7 +22,7 @@
 
 | Check | Passed? | What I read |
 | --- | --- | --- |
-| 1. Git and GitHub | Pending: fork, clone and remotes are done; commit, tag and push still to do | Guided learning with ChatGPT: repositories, forks, remotes, commits and tags |
+| 1. Git and GitHub | Done: fork, clone and remotes set up; this file committed, tagged `step-00-done` and pushed on 2 December 2026 | Guided learning with ChatGPT: repositories, forks, remotes, commits and tags |
 | 2. The terminal | Yes | Guided learning with ChatGPT: commands, tool versions and environment variables |
 | 3. Reading TypeScript | Yes: 10/10 on a practice retest | Guided learning with ChatGPT: data types, input validation, functions, `async`/`await` and error handling |
 | 4. HTTP, JSON and APIs | Yes: `curl.exe -i` exercise done, and 10/10 on a practice assessment | Guided learning with ChatGPT: status codes, JSON responses and Bearer authentication |
@@ -39,7 +39,7 @@
 - Forked and cloned. `git remote -v` shows `origin` as `https://github.com/Azeem-2/learn-mcp.git` (my fork) and `upstream` as `https://github.com/panaversity/learn-mcp.git` (the bootcamp repo), for both fetch and push.
 - `main` is in sync with `origin/main`, and the working tree was clean before these notes were written.
 - The latest commit before submission is `57becaa`.
-- Still to do by hand in GitHub Desktop: read the diff of this file, commit it as `step-00: readiness check`, tag it `step-00-done`, push, and check that both show on the fork's GitHub page.
+- Done: this file was committed, tagged `step-00-done` and pushed, and both show on the fork's GitHub page.
 
 ### 2. The terminal
 
