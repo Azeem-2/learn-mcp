@@ -1,0 +1,41 @@
+{
+  "name": "learn-mcp-step-05",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "wrangler types && tsc",
+    "test": "vitest run",
+    "deploy": "wrangler deploy",
+    "auth:generate": "auth generate --config scripts/auth.cli.ts --output migrations/0001_auth.sql --yes",
+    "migrate:local": "wrangler d1 migrations apply AUTH_DB --local",
+    "db:migrate": "node --env-file=.dev.vars scripts/migrate.ts",
+    "db:copy-demo": "node --env-file=.dev.vars scripts/copy-demo.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/mcp": "1.7.29",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.29",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.2",
+    "@electric-sql/pglite": "0.6.1",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "auth": "1.7.29",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.170.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.0"
+    }
+  }
+}

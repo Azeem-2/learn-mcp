@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-05",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  "observability": {
+    "enabled": false
+  },
+  // Local development overrides this in .dev.vars. BETTER_AUTH_SECRET and DATABASE_URL are Wrangler secrets.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-05.translate-worker.workers.dev" },
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "DATABASE_URL"] },
+  // Placeholder IDs: replace each with the real one after creating the resource (see NOTES.md).
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-05-auth",
+      "database_id": "e28b6c3d-ae5a-4824-977b-0ccc8c196e71",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
