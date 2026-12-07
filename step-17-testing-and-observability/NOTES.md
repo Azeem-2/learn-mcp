@@ -7,7 +7,7 @@ https://learn-mcp-step-17.learn-mcp-azeem-2.workers.dev/mcp
 ## About this step
 
 - **Personal explanation:** I added automated checks, prompts that test which tool the model chooses, and structured logs. The architecture check also catches code that bypasses the normal database access path.
-- **Done when:** The 196 local tests passed, deliberate failures were caught, and the connector-based eval passed. GitHub CI passed on 7 December 2026 (`ci-passing.png`). The API eval and a real trace still need checking.
+- **Done when:** The 196 local tests passed, deliberate failures were caught, and the connector-based eval passed. GitHub CI passed on 7 December 2026 (`ci-passing.png`). A real trace was found in Cloudflare on 8 December 2026 (`trace.png`). The API eval still needs checking.
 - **Learning goal:** I wanted to learn how to tell apart a code bug, a bad tool choice, and a problem that only appears in a live request.
 
 ## Where things are
@@ -57,7 +57,8 @@ To run the evals after deploying, add these to `.dev.vars` and run `npm run eval
 | Manual pass, prompts 01 and 27 only, on 6 December 2026 | PASSED in claude.ai and ChatGPT: `get_sales_summary` drew the revenue chart widget (January to June 2026, 9,127.89, 119 orders), and `list_my_companies` showed one company, Test A's company, as admin. ChatGPT's first try guessed snake_case parameter names and failed; the retry worked |
 | The eval set (30 prompts) | PASSED on 7 December 2026, 35 of 35 (choice 30 of 30, read-only calls 5 of 5, no tool errors). It was run by Claude Code subagents instead of `npm run evals`, because no API key was used. Each subagent loaded the deployed server's real tools through the claude.ai connector (as Test A), saw only the prompts, chose a tool and its arguments for each, and really called the read-only ones for the connector prompts. The answers were scored with this folder's own `evals/scoring.ts`, and a planted wrong answer was caught, so the scorer can fail. Not the same as the API run: one agent answered every prompt in one context, and no tokens were counted (`evals/results.md`) |
 | CI on GitHub (`.github/workflows/step-17.yml`) | PASSED on 7 December 2026, after the push of commit 7a312dd (`ci-passing.png`) |
-| The other 28 manual-pass prompts, Claude Desktop, `npm run evals` through the API, a real trace | NOT RUN |
+| A real trace in Cloudflare (Workers & Pages → learn-mcp-step-17 → Observability → Traces) | PASSED on 8 December 2026: a `list_orders` call through the Step 17 connector showed up as trace `8f97bea0…` (2.82 s, 16 spans): the sign-in lookups in D1, the company's Postgres transaction through Hyperdrive, the rate-limit check in the user's Durable Object, then the `mcp.tool` span (273 ms) with `mcp.tool = "list_orders"`, `mcp.result = "ok"`, `tenant.org_id` and `request.id` (`trace.png`) |
+| The other 28 manual-pass prompts, Claude Desktop, `npm run evals` through the API | NOT RUN |
 
 One logging test (`test/observability.test.ts`) failed once in a full run, and the cause wasn't found. It passed in every full run after that. If it fails in CI, read its message before running it again.
 
