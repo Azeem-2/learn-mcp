@@ -2,14 +2,13 @@ https://learn-mcp-step-05.translate-worker.workers.dev/mcp
 
 # Step 05 — Relational databases
 
-**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `claude-revenue.png`, `chatgpt.png`, `chatgpt-quiet-customers.png`).
+**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `claude-revenue.png`, `chatgpt.png`, `chatgpt-quiet-customers.png`, `chatgpt-schema.png`, `chatgpt-schema-2.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I moved the sales spreadsheet into five related Postgres tables. The tools run predefined queries for the signed-in company, and order items keep the price from the day they were sold.
 - **Done when:** The migrations ran on a fresh Neon branch, and the chat demos returned monthly revenue, top products, and customers who had gone quiet.
 - **Learning goal:** I wanted to learn how to turn a messy spreadsheet into tables I could trust for reporting.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## From a spreadsheet to 3NF
 
@@ -105,6 +104,7 @@ npm run db:copy-demo -- <your company ID>
 | Two test people signed in to the deployed server and called its tools | PASSED, 4 December 2026 |
 | Claude (claude.ai, custom connector "Stockroom Step 05 Azeem", OAuth sign-in as test person A, Test A's company): explained the five tables, keyed by `org_id`, and showed twelve months of revenue, December 2025 to November 2026 | PASSED on 6 December 2026, `claude.png`, `claude-revenue.png` |
 | ChatGPT (Plugins, custom MCP server "Stockroom Step 05 Azeem", same test person): one table of best-selling products and one of customers who have gone quiet | PASSED on 6 December 2026, `chatgpt.png`, `chatgpt-quiet-customers.png` |
+| ChatGPT, the schema | PASSED on 7 December 2026: "Explain our sales database schema" called `describe_schema` and described 6 tables (5 normalized sales tables and 1 staging table) and how they link (`chatgpt-schema.png`, `chatgpt-schema-2.png`) |
 
 The Step 07 security review found defects in code this step shares. They are fixed here too: a spare invitation could let a removed person back in, the sign-in library's own member and role endpoints skipped the server's rules, and a failed membership check wasn't handled. Totals over 2 billion units no longer fail.
 

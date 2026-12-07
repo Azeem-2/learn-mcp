@@ -2,15 +2,14 @@ https://learn-mcp-step-19.learn-mcp-azeem-2.workers.dev/mcp
 
 # Step 19 — Generative UI dashboard
 
-**Status:** DEPLOYED on 4 December 2026 (production only). Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
+**Status:** DEPLOYED on 4 December 2026 (production only). Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `claude-customer-intent.png`, `chatgpt.png`, `chatgpt-customer-intent.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I built a dashboard where the model picks sections based on the question. The server fills those sections with the signed-in company's data, and one failed section can show its own error.
 - **Done when:** Claude and ChatGPT agreed on the Q3 figures. The Harbor Market request produced an empty matching-orders table and still showed the customer chart.
 - **Learning goal:** I wanted to learn when building a screen around a question makes the result easier to use.
 - **Where generative UI worked well, and where a fixed screen would be better**: The Harbor Market question worked well as a dashboard because it needed both a filtered orders table and a customer chart. For entering an order or paging through recent orders, I'd use a fixed screen so the controls stay in the same place.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How it works
 
@@ -42,7 +41,8 @@ As in step 18, with the new step's names. No new migrations. You can deploy prod
 | ChatGPT, 6 December 2026, second try | PASSED: a new plugin, "Stockroom Step 19 Azeem v2", with the same server URL, signed in as Test A (Test A's company) at once. "How did we do in Q3 2026? Show me the dashboard" called `show_dashboard`, which drew the Q3 2026 dashboard: revenue 5,090.39, 60 orders, 1,036 units, average order 84.84, 7 active customers, and monthly revenue for July to September. The figures match Claude's. The server was not changed between the two tries, so the first failure was in the ChatGPT plugin record |
 | ChatGPT, the Harbor Market prompt | PASSED on 6 December 2026: "Check Harbor Market's orders this year, with our customer breakdown" called `show_dashboard` with a filtered table and a by-customer chart. Test A's company has no Harbor Market, so the table said "No orders match." and the chart showed seven customers (19,022.49 in total); ChatGPT did not swap in Harbor Foods (`chatgpt-customer-intent.png`) |
 | The eval sets (30 tool prompts and 20 dashboard prompts) | PASSED on 7 December 2026: tools 35 of 35 (choice 30 of 30, read-only calls 5 of 5) and dashboard 25 of 25 (choice 20 of 20, read-only calls 5 of 5, no tool errors). They were run by Claude Code subagents instead of `npm run evals`, because no API key was used. Each subagent loaded the deployed server's real tools through the claude.ai connector (as Test A), saw only the prompts, chose a tool and its arguments for each, and really called the read-only ones for the connector prompts. The answers were scored with this folder's own `evals/scoring.ts`, and a planted wrong answer was caught, so the scorer can fail. Not the same as the API run: one agent answered every prompt in one context, and no tokens were counted (`evals/results.md`, `evals/dashboard-results.md`) |
-| What the dashboard eval found | For "a dashboard for customer Harbor" (prompt 04), only the orders table can be filtered by customer. The KPIs and the chart came back for the whole company (19,022.49 across 232 orders), so they look like Harbor's figures but aren't. A product (prompt 07, Saffron) has the same gap. The eval still passes, because it checks the sections chosen, not the figures. Whether to fix this is your decision |
+| What the dashboard eval found | For "a dashboard for customer Harbor" (prompt 04), only the orders table can be filtered by customer. The KPIs and the chart came back for the whole company (19,022.49 across 232 orders), so they look like Harbor's figures but aren't. A product (prompt 07, Saffron) has the same gap. The eval still passes, because it checks the sections chosen, not the figures. FIXED on 7 December 2026: `show_dashboard` now takes a dashboard-wide `customer` and `product`, which filter the KPIs, the chart and the table alike, and the widget says "Showing only customer …". A new test checks Harbor's KPIs, chart, table and text, and Saffron's KPIs. `npm test` PASSED (217 tests) and production was redeployed |
+| Claude, a second intent | PASSED on 7 December 2026: a Harbor customer view drew a chart by customer and Harbor's orders table (`claude-customer-intent.png`). The claude.ai connector still had the tool list from before the fix, so it did not use the new filter |
 | `npm run evals` and `npm run evals:dashboard` through the API, the rest of the manual pass | NOT RUN |
 
 ## Test in Claude and ChatGPT after deploying

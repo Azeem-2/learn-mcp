@@ -4,23 +4,22 @@ https://learn-mcp-step-17.learn-mcp-azeem-2.workers.dev/mcp
 
 **Status:** DEPLOYED on 4 December 2026. Two manual-pass prompts tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added automated checks, prompts that test which tool the model chooses, and structured logs. The architecture check also catches code that bypasses the normal database access path.
 - **Done when:** The 196 local tests passed, deliberate failures were caught, and the connector-based eval passed. GitHub CI, the API eval, and a real trace still needed checking.
 - **Learning goal:** I wanted to learn how to tell apart a code bug, a bad tool choice, and a problem that only appears in a live request.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## Where things are
 
 | File | What it's for |
 | --- | --- |
 | [`TESTING.md`](TESTING.md) | What is tested, and where |
-| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Ten proposed rules for the code. **You decide each one.** |
+| [`ARCHITECTURE.md`](ARCHITECTURE.md) | Ten rules for the code's boundaries, enforced in CI by `scripts/check-architecture.sh` |
 | [`OBSERVABILITY.md`](OBSERVABILITY.md) | Where to look when something breaks |
 | [`evals/prompts.json`](evals/prompts.json) | 30 prompts with the expected tool |
-| [`evals/manual-pass.md`](evals/manual-pass.md) | The same prompts, for you to try in each client |
-| [`evals/tool-review.md`](evals/tool-review.md) | Tools a model could confuse. **You decide what to change.** |
+| [`evals/manual-pass.md`](evals/manual-pass.md) | The same prompts with a column per client, and the results so far |
+| [`evals/tool-review.md`](evals/tool-review.md) | Tools a model could confuse, with suggested wording changes |
 | `.github/workflows/step-17.yml` | Tests and the architecture check, on every push that changes this step |
 
 Every tool call writes one log line: tool, company, user ID, request ID, duration, result and error type. It never includes what the user typed.
@@ -57,7 +56,8 @@ To run the evals after deploying, add these to `.dev.vars` and run `npm run eval
 | Sign-in on the Workers Free plan | PASSED, but it can fail. Cloudflare allows about 10 ms of CPU per request, and this server's sign-in needs over 100 ms, so it sometimes refuses with error 1102 |
 | Manual pass, prompts 01 and 27 only, on 6 December 2026 | PASSED in claude.ai and ChatGPT: `get_sales_summary` drew the revenue chart widget (January to June 2026, 9,127.89, 119 orders), and `list_my_companies` showed one company, Test A's company, as admin. ChatGPT's first try guessed snake_case parameter names and failed; the retry worked |
 | The eval set (30 prompts) | PASSED on 7 December 2026, 35 of 35 (choice 30 of 30, read-only calls 5 of 5, no tool errors). It was run by Claude Code subagents instead of `npm run evals`, because no API key was used. Each subagent loaded the deployed server's real tools through the claude.ai connector (as Test A), saw only the prompts, chose a tool and its arguments for each, and really called the read-only ones for the connector prompts. The answers were scored with this folder's own `evals/scoring.ts`, and a planted wrong answer was caught, so the scorer can fail. Not the same as the API run: one agent answered every prompt in one context, and no tokens were counted (`evals/results.md`) |
-| The other 28 manual-pass prompts, Claude Desktop, `npm run evals` through the API, CI on GitHub, a real trace | NOT RUN |
+| CI on GitHub (`.github/workflows/step-17.yml`) | PASSED on 7 December 2026, after the push of commit 7a312dd (`ci-passing.png`) |
+| The other 28 manual-pass prompts, Claude Desktop, `npm run evals` through the API, a real trace | NOT RUN |
 
 One logging test (`test/observability.test.ts`) failed once in a full run, and the cause wasn't found. It passed in every full run after that. If it fails in CI, read its message before running it again.
 

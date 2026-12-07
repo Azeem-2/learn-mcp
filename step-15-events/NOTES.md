@@ -4,13 +4,12 @@ https://learn-mcp-step-15.learn-mcp-azeem.workers.dev/mcp
 
 **Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `claude-threshold.png`, `claude-threshold-report.png`, `chatgpt.png`, `chatgpt-threshold.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added events for new orders and when monthly sales reach a threshold. The event is saved in the same transaction as the order, so it can be sent later if delivery is delayed.
 - **Done when:** Both chat clients could see the new order event, and crossing the monthly threshold produced one event. A real webhook wasn't tried, and the report prompt didn't read the event first as expected.
 - **Learning goal:** I wanted to learn how to record business events reliably and deliver them only to people who still have access.
 - **Project defence link** (end of a milestone):
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How it works
 
@@ -55,10 +54,10 @@ As in step 14, with the new step's names. Also:
 
 ## Client support
 
-ChatGPT's [documentation](https://developers.openai.com/plugins/build/mcp-events) says it accepts MCP Events by webhook only. Claude's support isn't confirmed yet. Check both in the [client support matrix](https://modelcontextprotocol.io/extensions/client-matrix) and write the result here:
+ChatGPT's [documentation](https://developers.openai.com/plugins/build/mcp-events) says it accepts MCP Events by webhook only. Checked in the [client support matrix](https://modelcontextprotocol.io/extensions/client-matrix) on 7 December 2026.
 
-- Claude:
-- ChatGPT:
+- Claude: the Events column is blank for Claude (web) and Claude Desktop, so neither is listed as supporting Events. Claude used the fallback, `list_recent_events`, which returned the `sales.threshold_reached` event (`claude-threshold.png`).
+- ChatGPT: "Webhook", meaning ChatGPT supports only webhook delivery. Without a webhook set up here, ChatGPT used the same `list_recent_events` fallback.
 
 ## Test in Claude and ChatGPT after deploying
 

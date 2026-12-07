@@ -2,9 +2,9 @@ https://learn-mcp-step-21.translate-worker.workers.dev/mcp
 
 # Step 21 — Capstone: Stockroom Inventory
 
-**Status:** DEPLOYED on 4 December 2026 (production only). Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
+**Status:** DEPLOYED on 4 December 2026 (production only). Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `claude-stock.png`, `claude-po-card.png`, `claude-approve-confirm.png`, `claude-approved.png`, `chatgpt.png`, `chatgpt-reorder-form.png`, `chatgpt-po-card.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I built Stockroom Inventory for checking stock, preparing purchase orders, getting manager approval, and receiving deliveries. Stock comes from a history of movements, and repeated receiving calls can't add the same delivery twice.
 - **Done when:** Both chat clients showed inventory screens, and the concurrent Neon test let only one of eight requests take the available stock. The live staff and manager approval checks and client acceptance are still pending.
@@ -14,7 +14,6 @@ https://learn-mcp-step-21.translate-worker.workers.dev/mcp
 - **Required reading:** I'd start with a weekly reorder review for a small food distributor that tracks stock in spreadsheets. I'd charge a pilot price of $75 per completed review. Each review would include a checked low-stock list, suggested quantities using supplier minimums and lead times, and purchase orders ready for the manager to review. I'd measure review time on the first few deliveries to see whether that price covers the work. [Sell the work, not the software](https://agentfactory.panaversity.org/from-skills-to-income/sell-the-work-not-the-software/)
 - **Demo video link** (up to three minutes):
 - **Project defence link:**
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## Test results (4 December 2026, local)
 
@@ -32,7 +31,10 @@ https://learn-mcp-step-21.translate-worker.workers.dev/mcp
 | ChatGPT, 6 December 2026 | PASSED: "What is running low?" called `list_stock` (`lowStockOnly: true`) and drew the low-stock table: Assam tea (15 of 28), olive oil (12 of 17) and green cardamom (14 of 22), each already on order |
 | ChatGPT, the reorder form | PASSED on 6 December 2026: "I want to reorder from Highland Leaf" called the open reorder form tool and drew the "New purchase order" form for Highland Leaf Co. (lead time 5 days, estimated total 870.00). It was not submitted, and no purchase order was created (`chatgpt-reorder-form.png`) |
 | The eval set (28 prompts) | PASSED on 7 December 2026, 34 of 34 (choice 28 of 28, read-only calls 6 of 6, no tool errors). It was run by Claude Code subagents instead of `npm run evals`, because no API key was used. Each subagent loaded the deployed server's real tools through the claude.ai connector (as Test A), saw only the prompts, chose a tool and its arguments for each, and really called the read-only ones for the connector prompts. The answers were scored with this folder's own `evals/scoring.ts`, and a planted wrong answer was caught, so the scorer can fail. Not the same as the API run: one agent answered every prompt in one context, and no tokens were counted (`evals/results.md`) |
-| Approving PO 1001 as staff and as a manager, and `npm run evals` through the API | NOT RUN |
+| Claude, the purchase-order card and approving as a manager | PASSED on 7 December 2026: "show me purchase order 1001" called `get_purchase_order` and drew the PO card (Highland Leaf Co., 1,780.00, submitted, waiting for manager approval). "Approve purchase order 1001" asked for confirmation (type "1001"); after it was typed, `approve_purchase_order` approved it, and the card showed "Approved, ready to receive", approved by Test A. Claude noted that the server checked the role itself, not the user's claim (`claude-po-card.png`, `claude-approve-confirm.png`, `claude-approved.png`) |
+| Claude, low stock | PASSED on 7 December 2026: "what's running low?" called `list_stock` and drew the low-stock table (3 items, each already on order) (`claude-stock.png`) |
+| ChatGPT, the purchase-order card | PASSED on 7 December 2026: "Show me purchase order 1001" called `get_purchase_order` and drew the same card, now approved by Test A (`chatgpt-po-card.png`) |
+| Approving PO 1001 as staff (refused), and `npm run evals` through the API | NOT RUN |
 
 ## Set it up
 

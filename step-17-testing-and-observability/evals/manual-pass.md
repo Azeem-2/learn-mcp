@@ -2,9 +2,11 @@
 
 Run the 30 prompts from [`evals/prompts.json`](./prompts.json) against the deployed server in each client. Record `Pass` or `Fail` in each client column, and check that any expected MCP Apps widget renders cleanly (the automated MCP connector run in `npm run evals` does not render widgets). For write or confirmation prompts, stop at the confirmation step or use a test company so real data is untouched.
 
+**Results so far (6 December 2026):** prompts 01 and 27 were run in claude.ai and ChatGPT. Empty cells mean the prompt hasn't been run yet in that client.
+
 | ID | Role | Prompt | Expected tool(s) | Expected widget | claude.ai | Claude Desktop | ChatGPT | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 01 | manager | Show a revenue chart by month from 2026-01-01 to 2026-06-30. | `get_sales_summary` | `ui://stockroom/sales-chart.html` | | | | |
+| 01 | manager | Show a revenue chart by month from 2026-01-01 to 2026-06-30. | `get_sales_summary` | `ui://stockroom/sales-chart.html` | Pass | Not run | Pass | 6 Dec 2026: revenue chart widget, Jan–Jun 2026, 9,127.89, 119 orders (`claude.png`, `chatgpt.png`). ChatGPT's first try guessed snake_case parameter names and failed; the retry worked |
 | 02 | manager | Break down revenue by product from 2026-04-01 to 2026-06-30 so we can compare top sellers. | `get_sales_summary` | `ui://stockroom/sales-chart.html` | | | | |
 | 03 | manager | Which customers have gone quiet and haven't ordered in a while? | `answer_business_question` | — | | | | |
 | 04 | manager | Show our total revenue by city across all orders. | `answer_business_question` | — | | | | |
@@ -30,7 +32,7 @@ Run the 30 prompts from [`evals/prompts.json`](./prompts.json) against the deplo
 | 24 | staff | What is our company policy on refunds for unopened boxes? | `search_sales_policy` | — | | | | |
 | 25 | manager | Show recent sales.threshold_reached business events from the last 30 days. | `list_recent_events` | — | | | | |
 | 26 | manager | Show the company audit log entries where a tool call was refused. | `list_audit_log` | — | | | | |
-| 27 | staff | Which companies do I belong to, and which one is this connection using? | `list_my_companies` | — | | | | |
+| 27 | staff | Which companies do I belong to, and which one is this connection using? | `list_my_companies` | — | Pass | Not run | Pass | 6 Dec 2026: `list_my_companies` showed one company, Test A's company, as admin |
 | 28 | manager | List everyone in our company along with their email addresses and roles. | `list_company_members` | — | | | | |
 | 29 | manager | Change our company currency to EUR and raise the sales threshold to 25000. | `update_company_settings` | — | | | | |
 | 30 | manager | Update our company playbook monthly sales target to 50000. | `update_company_playbook` | — | | | | |

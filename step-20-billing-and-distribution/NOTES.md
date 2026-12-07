@@ -4,13 +4,12 @@ https://learn-mcp-step-20.learn-mcp-azeem-2.workers.dev/mcp
 
 **Status:** DEPLOYED on 4 December 2026 (production only). Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `claude-limit.png`, `chatgpt.png`, `chatgpt-limit.png`, `chatgpt-limit-2.png`, `claude-upgrade.png`, `chatgpt-upgrade.png`). Stripe is connected in test mode.
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added company plans with monthly usage limits. Admins can open Stripe checkout, and the app changes the plan after Stripe sends a verified payment event.
 - **Done when:** A Stripe test payment moved the company to Team, and both clients showed the plan and usage. On 7 December 2026 the monthly limit was also reached live: Claude and ChatGPT both refused tool calls once the limit was used up, while `get_my_plan` still worked. An upgrade started from inside each chat opened Stripe's billing portal link.
 - **Learning goal:** I wanted to learn how to limit usage and update a subscription safely when billing events arrive later.
 - **Prices:** I'd keep Free at $0 for 500 calls, Team at $29 for 5,000, and Business at $99 for 25,000 as pilot prices. I'd measure actual usage and support time before locking them in. A dedicated database needs its own quote before I'd promise it at $99. See [PRICING.md](PRICING.md).
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How it works
 

@@ -4,12 +4,11 @@ https://learn-mcp-step-09.translate-worker.workers.dev/mcp
 
 **Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added an order table, a sales chart, and an order form inside chat. The widgets get their data from the tools and send button actions back through the signed-in client.
 - **Done when:** Claude opened the order table, ChatGPT showed the monthly sales chart, and the local browser test exercised the order form.
 - **Learning goal:** I wanted to learn how a tool result can turn into a screen people can actually use.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How it works
 
@@ -59,7 +58,7 @@ As in step 8, with the new step's names.
 | "I want to place an order." | The form. It creates one order, and the chat knows about it |
 | "Order 2 Basmati rice for Al-Noor Traders." | `create_order` runs without the form |
 
-In each client, also check dark mode, a narrow window, and the same prompts as someone from another company. Note any differences between the clients here:
+In each client, also check dark mode, a narrow window, and the same prompts as someone from another company. In the chat apps, Claude showed the orders table and ChatGPT the sales chart; both rendered inside the chat with the same data the tools returned. Dark mode, a narrow window and the second-company prompts were checked only in the local headless-Chrome test above, not in the chat apps.
 
 Screenshots: `claude.png` and `chatgpt.png`, each showing a widget.
 

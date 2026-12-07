@@ -2,14 +2,13 @@ https://learn-mcp-step-13.learn-mcp-azeem.workers.dev/mcp
 
 # Step 13 — Durable reports with Cloudflare Workflows
 
-**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
+**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `claude-approved.png`, `chatgpt.png`, `chatgpt-approved.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I used a Cloudflare Workflow to build and save a sales report, then pause until an admin approves it. The server checks access again before publishing.
 - **Done when:** The 2026 report moved from waiting for approval to published after the admin approved it. The other company couldn't approve the run.
 - **Learning goal:** I wanted to learn how a job can pause for a person and pick up where it left off.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How it works
 
@@ -39,7 +38,8 @@ As in step 12, with the new step's names. Run `0011_reports.sql`. Wrangler creat
 | Planted bugs: a demoted approver publishes, pages overlap, members approve, another company reads a run | PASSED, 4 of 4 caught |
 | `npm audit` and `wrangler deploy --dry-run` | PASSED |
 | Two test people signed in to the deployed server, from two companies. The deployed Workflow made a report, waited for approval and published it. The other company couldn't approve it | PASSED, 4 December 2026 |
-| Claude | PASSED on 6 December 2026: "make the 2026 sales report" started Workflow run `a11c3e63-…`, which built the report (231 orders, 18,993.49) and stopped at the `wait-for-approval` step. It was not approved |
+| Claude | PASSED on 6 December 2026: "make the 2026 sales report" started Workflow run `a11c3e63-…`, which built the report (231 orders, 18,993.49) and stopped at the `wait-for-approval` step. It was not approved in Claude; ChatGPT approved it, see below |
+| Claude, starting, checking and approving | PASSED on 7 December 2026: "start the 2025 sales report … then approve and publish it" started run `109f0241-…`, which was waiting for approval about 5 seconds later. Claude approved it as the admin, and the next status check showed `published` (21 orders, 414 units, 2,024.90) (`claude-approved.png`) |
 | ChatGPT | PASSED on 6 December 2026: `get_report_status` for the same run returned `waiting_for_approval`, step `wait-for-approval`, not approved, not published |
 | ChatGPT, approving as an admin | PASSED on 6 December 2026: after an "Allow once" prompt, `approve_report` for run `a11c3e63-…` returned `approved: true`, and `get_report_status` then showed `published` (231 orders, 3,683 units, 18,993.49) (`chatgpt-approved.png`) |
 | Approving as a member (refused) | NOT RUN in the chat apps |

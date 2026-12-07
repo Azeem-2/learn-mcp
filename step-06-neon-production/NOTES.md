@@ -2,14 +2,13 @@ https://learn-mcp-step-06.translate-worker.workers.dev/mcp
 
 # Step 06 — Neon in production
 
-**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
+**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `claude-create-order.png`, `chatgpt.png`, `chatgpt-create-order.png`, `chatgpt-paging.png`, `chatgpt-paging-2.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I put Hyperdrive in front of Neon and gave the Worker a limited database role. The app sets the company for one transaction, and Postgres applies row-level security to its reads and writes.
 - **Done when:** Two companies couldn't open each other's orders. ChatGPT also created order #1245 and found it in the order list.
 - **Learning goal:** I wanted to learn how to share database connections safely and save a whole order in one transaction.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## What changed from step 5
 
@@ -65,7 +64,9 @@ Sign in once, then copy the demo sales into your company as in step 5.
 | `wrangler deploy --dry-run` | PASSED |
 | Live run: `wrangler dev`, the local Hyperdrive binding, browser sign-in and the MCP Inspector | PASSED |
 | Two test people signed in to the deployed server and called its tools, through Hyperdrive to Neon. One company couldn't open the other's order | PASSED, 4 December 2026 |
-| Claude | PASSED on 6 December 2026: the latest five orders, then the next five (paging with a cursor), as Test A. Creating an order was not tried in Claude |
+| Claude | PASSED on 6 December 2026: the latest five orders, then the next five (paging with a cursor), as Test A. Creating an order was tried later, see the next row |
+| Claude, creating an order | PASSED on 7 December 2026: Claude created order #1246 for Harbor Foods (1 Basmati rice 5 kg, 14.50) with `create_order` (`claude-create-order.png`) |
+| ChatGPT, paging | PASSED on 7 December 2026: `list_orders` with a limit of 5, then the next page with the cursor it returned (`2026-11-29:1240`), which gave the next five and a new cursor (`chatgpt-paging.png`, `chatgpt-paging-2.png`) |
 | ChatGPT | PASSED on 6 December 2026: units and revenue per product for March to August 2026 (10 products, 10,146.97 in total), answered from the Step 06 server. Creating an order was tried later, see the next row |
 | ChatGPT, creating an order | PASSED on 6 December 2026: "Create an order for Harbor Foods: 2 of Basmati rice 5 kg" called `create_order` after an "Allow once" prompt and saved order #1245 (29.00); `list_orders` then showed it at the top of the latest five (`chatgpt-create-order.png`) |
 

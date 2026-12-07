@@ -4,12 +4,11 @@ https://learn-mcp-step-12.learn-mcp-azeem.workers.dev/mcp
 
 **Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added CSV imports that run in the background. The tool returns an import ID, and the queue processes batches with a unique key for each row so a retry doesn't create duplicates.
 - **Done when:** The live sample finished with nine orders and three rejected rows, each with a reason. A second company couldn't see the import.
 - **Learning goal:** I wanted to learn how to handle a file that takes longer than one tool call can reasonably wait.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How it works
 

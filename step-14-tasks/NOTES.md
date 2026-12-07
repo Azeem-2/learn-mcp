@@ -2,14 +2,13 @@ https://learn-mcp-step-14.learn-mcp-azeem.workers.dev/mcp
 
 # Step 14 — Long-running work with MCP Tasks
 
-**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
+**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `claude-finished.png`, `chatgpt.png`, `chatgpt-finished.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added MCP Tasks for clients that support them and kept the regular run ID and status tool as a fallback. A longer report can pause for confirmation, and the user can cancel it.
 - **Done when:** The report widget showed the 2026 run go from waiting to published. A separate five-year request stopped for confirmation and showed cancelled when the answer was no. The live chat didn't confirm whether it used the Tasks protocol.
 - **Learning goal:** I wanted to learn how to show progress and ask for input when a chat request starts a long job.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How it works
 
@@ -37,16 +36,17 @@ As in step 13, with the new step's names. Run `0012_report_tasks.sql`. If you al
 | `npm audit` and `wrangler deploy --dry-run` | PASSED |
 | Two test people signed in to the deployed server, from two companies. The deployed Workflow made, approved and published a report through the ordinary tools | PASSED, 4 December 2026 |
 | Claude | PASSED on 6 December 2026: "generate the 2026 sales report" called `generate_sales_report` and returned run `8f9c67be-…`. The progress widget showed "Waiting for admin approval" with 231 orders, 3,683 units and 18,993.49. It was not approved. The chat did not show whether Claude used the MCP Tasks protocol or the ordinary tool call |
+| Claude, a report finishing | PASSED on 7 December 2026: `generate_sales_report` for 2025 returned run `5c693b82-…`. Claude said this client doesn't support MCP Tasks, so it followed the run with `get_report_status`, approved it with `approve_report` as the admin, and the widget showed it "Published" (21 orders, 414 units, 2,024.90) (`claude-finished.png`) |
 | ChatGPT | PASSED on 6 December 2026: `get_report_status` for the same run showed the same widget, "Waiting for admin approval". As in steps 11 and 12, the first call was reported as unavailable and the retry worked |
 | ChatGPT, approving as an admin | PASSED on 6 December 2026: after an "Allow once" prompt, run `8f9c67be-…` was approved, and the progress widget showed it "Published" (231 orders, 3,683 units, 18,993.49) (`chatgpt-finished.png`) |
 | ChatGPT, the 2022 to 2026 confirmation and cancelling | PASSED on 6 December 2026: "Generate the sales report for 2022 to 2026" started run `aeb1d4fb-…`, which stopped at `wait-for-confirmation` with 252 orders and ran nothing more (`chatgpt-confirm.png`). Answering no called `confirm_sales_report` with `confirm: false`, and the status became `cancelled`: "Report cancelled: the multi-year report was not confirmed." (`chatgpt-cancelled.png`). The Cloudflare dashboard was not checked |
 
 ## Client support
 
-Not confirmed yet. Open the [client support matrix](https://modelcontextprotocol.io/extensions/client-matrix), and write down whether each client supports Tasks:
+Checked in the [client support matrix](https://modelcontextprotocol.io/extensions/client-matrix) on 7 December 2026. Its Tasks column is blank for Claude (web), Claude Desktop and ChatGPT, so none of them is listed as supporting Tasks yet.
 
-- Claude:
-- ChatGPT:
+- Claude: not listed in the matrix. In the chat, Claude started the report and checked it with `get_report_status`. On 7 December 2026 Claude said in the chat that this client doesn't support MCP Tasks and that it was polling `get_report_status` instead; the report still finished (`claude-finished.png`).
+- ChatGPT: not listed in the matrix. ChatGPT used the fallback tools (`generate_sales_report`, `get_report_status`, `confirm_sales_report`, `approve_report`), and the report finished (`chatgpt-finished.png`).
 
 Either way, the report tools work as the fallback.
 

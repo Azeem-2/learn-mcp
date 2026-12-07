@@ -4,13 +4,12 @@ https://learn-mcp-step-18.learn-mcp-azeem-2.workers.dev/mcp
 
 **Status:** DEPLOYED on 4 December 2026 (production only). Part of the test plan run in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I set up separate staging and production resources and a release flow with an isolation check and human approval. The database migrations are meant to work while old and new code overlap.
 - **Done when:** Both environments deployed and production health passed. The staging isolation script still hit the Worker CPU limit, so the full release path wasn't verified.
 - **Learning goal:** I wanted to learn how to release changes without giving staging access to production data or breaking the old version.
 - **Project defence link** (end of a milestone):
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How a release works
 
@@ -53,7 +52,8 @@ To let CI deploy, follow the comment at the top of `step-18.yml`. Until then it 
 | `npm run test:staging` | BLOCKED. On the Workers Free plan Cloudflare refused its calls with error 1102 (CPU limit), four times over ten minutes |
 | `GET /health` on production, 6 December 2026 | PASSED: HTTP 200, `{"status":"ok","version":"1.0.0"}` |
 | `TESTPLAN.md` setup checks and widget 1 (`orders-table`) in claude.ai and ChatGPT, 6 December 2026 | PASSED: sign-in, company picker (Test A's company) and tools loaded in both. "Show our recent orders in a table" called `list_orders` and drew the orders-table widget with the latest 10 orders (1253 to 1235) and a next page |
-| The rest of `TESTPLAN.md`, Claude Desktop, evals, the practice rollback, CI on GitHub | NOT RUN |
+| CI on GitHub (`.github/workflows/step-18.yml`), the typecheck, architecture and tests job | PASSED on 7 December 2026, after the push of commit 7a312dd (`ci-passing.png`). Its staging and production deploy jobs were skipped, because they run only when started by hand |
+| The rest of `TESTPLAN.md`, Claude Desktop, evals, the practice rollback | NOT RUN |
 
 Two tests were changed after that full run, because they would have failed once the placeholders were replaced. Their file passes.
 

@@ -4,13 +4,12 @@ https://learn-mcp-step-04.translate-worker.workers.dev/mcp
 
 **Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`, `chatgpt-notes-list.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added sign-in so each person only sees their own notes. They pick a company when they connect, and the server checks their current membership in D1 every time they call a tool.
 - **Done when:** The deployed server refused missing or fake tokens, and two signed-in test users could only see their own notes. Claude and ChatGPT also showed the same notes when signed in as the same person.
 - **Learning goal:** I wanted to understand how sign-in, company choice, and permissions fit together.
 - **Defence video link:** (milestone step)
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How a request works
 

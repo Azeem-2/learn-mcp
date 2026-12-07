@@ -4,12 +4,11 @@ https://learn-mcp-step-16.learn-mcp-azeem-2.workers.dev/mcp
 
 **Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `claude-confirmation.png`, `claude-audit.png`, `chatgpt.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added scoped tokens, typed confirmations, audit entries, and rate and size limits. The server checks that the connection can do the action and that the person still has the right role.
 - **Done when:** Both clients refused the wrong confirmation for order 1253, and the order stayed active. The CSV test also rejected a bad row and imported the valid one.
 - **Learning goal:** I wanted to learn how to put checks around actions that can change or delete business data.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## What changed
 

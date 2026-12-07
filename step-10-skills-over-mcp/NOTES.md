@@ -4,13 +4,12 @@ https://learn-mcp-step-10.translate-worker.workers.dev/mcp
 
 **Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `claude-review.png`, `claude-playbook.png`, `chatgpt.png`, `chatgpt-playbook.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added a shared monthly sales review skill and a private company playbook. The review gives the model a repeatable process, and the playbook adds the signed-in company's targets and rules.
 - **Done when:** Claude loaded both skills and used the company target in its review. ChatGPT could save the playbook, but it couldn't load the server's skill in that test.
 - **Learning goal:** I wanted to learn how to share a procedure with the model and keep private company rules scoped to the right people.
 - **Project defence link** (end of a milestone):
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How it works
 
@@ -60,7 +59,7 @@ Use an admin in each of two companies.
 | "Do this month's sales review." | The client loads `monthly-sales-review`, then the charts, and the company's own target |
 | The same question in the other company | That company's target, never the first one's |
 
-To see whether a skill was used, look for the approval prompt, and for the skill named in the reply's steps. Where a client doesn't support skills, check `skills/list` in the MCP Inspector and note it here:
+To see whether a skill was used, look for the approval prompt, and for the skill named in the reply's steps. Where a client doesn't support skills, check `skills/list` in the MCP Inspector and note it here. Checked in the [client support matrix](https://modelcontextprotocol.io/extensions/client-matrix) on 7 December 2026: the Skills column is blank for Claude (web) and Claude Desktop, and says "Partial" for ChatGPT (it can import skills from an MCP server). In practice Claude loaded the skill and the company playbook (`claude-playbook.png`), while ChatGPT said the skill was not accessible and ran the review with the server's tools instead, which is the fallback. The MCP Inspector check was not run.
 
 Screenshots: `claude.png` and `chatgpt.png`, showing the sales review and a company playbook in use.
 

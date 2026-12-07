@@ -6,12 +6,11 @@ https://learn-mcp-step-07.translate-worker.workers.dev/mcp
 
 The design, the decision and the cross-tenant results are in [TENANCY.md](TENANCY.md).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I moved company lookup and database routing into one place. Most companies use shared tables with row-level security, and an enterprise company can use its own database.
 - **Done when:** The deployed checks used one company in each database setup. The company on the dedicated database got “Not found” when it tried to open the shared company's order.
 - **Learning goal:** I wanted to learn how to serve different kinds of companies without putting database-routing logic in every tool.
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## What changed from step 6
 

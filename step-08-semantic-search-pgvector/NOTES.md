@@ -2,15 +2,14 @@ https://learn-mcp-step-08.translate-worker.workers.dev/mcp
 
 # Step 08 — Search by meaning
 
-**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`).
+**Status:** DEPLOYED on 4 December 2026. Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `chatgpt.png`, `chatgpt-policy.png`).
 
-## For you to write
+## About this step
 
 - **Personal explanation:** I added search by meaning for company policies. The app compares the question with saved policy passages, cites good matches, and says when it can't find a close enough answer.
 - **Done when:** The same discount question returned 15% for one company and 5% for the other. An uncovered public-holidays question was declined, and the saved-embedding checks passed.
 - **Learning goal:** I wanted to learn how meaning-based search works and when it should stop short of giving an answer.
 - **Project defence link** (end of a milestone):
-- **Reflection**, three lines at the very end of this file: what I learned, what was hard and how I got past it, what I will learn next on my own.
 
 ## How it works
 
@@ -55,11 +54,12 @@ npm run embed -- <second company> strict DATABASE_URL_ENTERPRISE
 | Typecheck | PASSED |
 | `npm test`: Workers runtime with Postgres and pgvector (PGlite) | PASSED, 85 tests |
 | `npm run eval:retrieval:test` | PASSED, 10 of 10 found and 2 of 2 abstained |
-| GitHub Actions workflow (`.github/workflows/step-08.yml`) | NOT RUN, it starts when you push |
+| GitHub Actions workflow (`.github/workflows/step-08.yml`) | PASSED on 7 December 2026, on GitHub after the push of commit 7a312dd |
 | `npm audit` and `wrangler deploy --dry-run` | PASSED |
 | Two test people signed in to the deployed server and called its tools. The same discount question cited 15% in one company and 5% in the other, and a question the policies don't cover got no answer | PASSED, 4 December 2026 |
 | Claude | PASSED on 6 December 2026: "How much discount can I give without asking anyone?" was answered as up to 15% with citations (discounts, lines 1, 2 and 4). The public-holidays question was declined because no policy covers it |
 | ChatGPT | PASSED on 6 December 2026: "something for a spicy curry" found Chilli powder 200 g by meaning, citing the product catalog (product 4). The public-holidays question was declined because no passage matched |
+| ChatGPT, a cited policy answer | PASSED on 7 December 2026: "What discount do we give on bulk orders?" answered up to 15% without approval, above 15% with the sales director's written approval, and free delivery from 50 cases, citing `discounts` lines 1, 2 and 3 (`chatgpt-policy.png`) |
 
 ## Test in Claude and ChatGPT after deploying
 
