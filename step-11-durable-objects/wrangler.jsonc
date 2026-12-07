@@ -1,0 +1,43 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-11",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  // Bundles the widgets before every dev run and deploy.
+  "build": { "command": "npm run build:widgets", "watch_dir": "widgets" },
+  // Bundle skill markdown files as text while keeping Wrangler's default .html text rule active.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": {
+    "enabled": false
+  },
+  // Local development overrides this in .dev.vars. BETTER_AUTH_SECRET is a Wrangler secret.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-11.learn-mcp-azeem.workers.dev" },
+  "secrets": { "required": ["BETTER_AUTH_SECRET"] },
+  // Placeholder IDs: replace each with the real one after creating the resource (see NOTES.md).
+  // Neon, through Hyperdrive. Query caching must be off (see NOTES.md).
+  // HYPERDRIVE is the shared database. Each enterprise company adds one binding for its own database.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "57276f91b96d48a8981fb2c5a38107fa" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "0b90c753205d42408fae3cc0f76d7195" }
+  ],
+  // Workers AI, for embeddings.
+  "ai": { "binding": "AI" },
+  // Cached company settings.
+  "kv_namespaces": [{ "binding": "CACHE", "id": "1cb8eb64700b43c3a11b5cc701dbfbc6" }],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-11-auth",
+      "database_id": "d7270d83-0844-40ee-ab15-f6bcaf19a5f6",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-user draft orders and write-tool rate limits.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] }
+  ]
+}

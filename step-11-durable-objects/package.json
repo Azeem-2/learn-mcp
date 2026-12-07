@@ -1,0 +1,53 @@
+{
+  "name": "learn-mcp-step-11",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "npm run build:widgets && wrangler types && tsc && tsc -p widgets",
+    "test": "vitest run",
+    "deploy": "wrangler deploy",
+    "auth:generate": "auth generate --config scripts/auth.cli.ts --output migrations/0001_auth.sql --yes",
+    "migrate:local": "wrangler d1 migrations apply AUTH_DB --local",
+    "db:migrate": "node --env-file=.env scripts/migrate.ts",
+    "db:copy-demo": "node --env-file=.env scripts/copy-demo.ts",
+    "db:set-tier": "node --env-file=.env scripts/set-tier.ts",
+    "embed": "node --env-file=.env scripts/embed.ts",
+    "eval:retrieval": "node --env-file=.env scripts/eval-retrieval.ts",
+    "eval:retrieval:test": "node scripts/eval-retrieval.ts --test",
+    "build:widgets": "node scripts/build-widgets.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/mcp": "1.7.29",
+    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.29",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.2",
+    "@electric-sql/pglite": "0.6.1",
+    "@electric-sql/pglite-pgvector": "0.1.1",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "auth": "1.7.29",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.170.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.0"
+    }
+  }
+}
