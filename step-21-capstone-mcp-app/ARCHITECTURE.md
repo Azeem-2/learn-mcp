@@ -1,6 +1,6 @@
 # Architecture Boundaries — Stockroom Inventory (`learn-mcp-step-21`)
 
-> **Proposed rules: the owner confirms each one.** Never change a rule and the code it governs in the same change.
+> **Rules confirmed for this step on 7 December 2026.** Never change a rule and the code it governs in the same change.
 
 These rules capture the structural boundaries Stockroom Inventory follows. Automated checks in `scripts/check-architecture.sh` enforce the rules static search can catch, and the Vitest suite enforces the runtime guarantees static search cannot see.
 

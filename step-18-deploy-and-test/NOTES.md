@@ -9,6 +9,7 @@ https://learn-mcp-step-18.learn-mcp-azeem-2.workers.dev/mcp
 - **Personal explanation:** I set up separate staging and production resources and a release flow with an isolation check and human approval. The database migrations are meant to work while old and new code overlap.
 - **Done when:** Both environments deployed and production health passed. The staging isolation script still hit the Worker CPU limit, so the full release path wasn't verified.
 - **Learning goal:** I wanted to learn how to release changes without giving staging access to production data or breaking the old version.
+- **Custom domain:** The workers.dev URL already let me deploy and test the connector in both chat apps, so I used it for the bootcamp.
 - **Project defence link** (end of a milestone):
 
 ## How a release works

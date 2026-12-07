@@ -261,5 +261,5 @@ KV may be stale across regions after writes or deletes. If a create's outcome is
 ## Reflection
 
 - I learned how to expose resources and prompts through MCP.
-- I did not find anything particularly difficult in this step.
+- I couldn't find a way to open the resource or pick the prompt in either chat app, so I tested both directly with MCP Inspector.
 - Next, I want to explore MCP capabilities further.

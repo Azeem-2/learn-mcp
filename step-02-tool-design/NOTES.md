@@ -119,5 +119,5 @@ The current recommended prompts and expected tool selections are in [TOOL-DESIGN
 ## Reflection
 
 - I learned how to build AI-native applications instead of traditional tools that require users to manually enter information into rows, columns and forms. With AI, users can describe what they want in natural language, and the AI can organize and save the information using MCP tools.
-- I did not find anything particularly difficult in this step.
+- The local warning made me wonder if KV would save Urdu and emoji properly, so I saved a sample note on the deployed Worker and checked that the text came back unchanged.
 - Next, I want to learn how to build similar AI-native applications that make everyday tasks easier.

@@ -109,5 +109,5 @@ Both live client tests used the connector or plugin named **Stockroom Step 01 Az
 ## Reflection
 
 - **What I learned:** I learned how an MCP server works, how its tools are accessed, and how it is hosted online using Cloudflare.
-- **What was difficult:** I did not find anything particularly difficult during this step.
+- **What was difficult:** Getting MCP Inspector to run took a bit because it needed a newer Node version, so I ran it with a separate Node 24.22.1 install.
 - **What I will learn next:** I want to improve my understanding of building MCP servers and deploying them on Cloudflare.

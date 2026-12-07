@@ -1,6 +1,6 @@
 # Architecture Boundaries — Stockroom Sales Assistant (`learn-mcp-step-19`)
 
-> **Proposed rules: the owner confirms each one.** Never change a rule and the code it governs in the same change.
+> **Rules confirmed for this step on 7 December 2026.** Never change a rule and the code it governs in the same change.
 
 These rules capture the structural boundaries the server follows today. Automated checks in `scripts/check-architecture.sh` enforce the rules a static search can catch, and the Vitest suite enforces the runtime guarantees that static search cannot see.
 
