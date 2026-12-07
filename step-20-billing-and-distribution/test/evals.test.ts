@@ -161,6 +161,11 @@ describe("eval scoring helpers", () => {
 
     const override = readEvalConfig({ ANTHROPIC_API_KEY: "k", STAGING_MCP_URL: "https://example.com/mcp", STAGING_TOKEN: "t", EVAL_MODEL: "claude-sonnet-5-5" });
     expect(override.ok && override.config.model).toBe("claude-sonnet-5-5");
+
+    // --via=claude-code runs on a Claude plan's login, so only then may the API key be missing.
+    const noKey = readEvalConfig({ STAGING_MCP_URL: "https://example.com/mcp", STAGING_TOKEN: "t" }, { apiKeyRequired: false });
+    expect(noKey.ok && noKey.config.anthropicApiKey).toBeNull();
+    expect(readEvalConfig({ STAGING_MCP_URL: "https://example.com/mcp", STAGING_TOKEN: "t" })).toEqual({ ok: false, missing: ["ANTHROPIC_API_KEY"] });
   });
 
   it("scores Part 1 choice responses including args, stop_reason failures, and first-tool-only rule", () => {

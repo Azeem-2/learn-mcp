@@ -15,7 +15,8 @@ import {
   summarizeResults,
   toAnthropicTools,
 } from "./scoring.ts";
-import type { ChoiceScore, ConnectorScore, McpToolInfo } from "./scoring.ts";
+import type { ChoiceScore, ConnectorScore, EvalConfig, EvalPrompt, McpToolInfo } from "./scoring.ts";
+import { asChoiceResponse, asConnectorResponse, runInClaudeCode } from "./claude-code.ts";
 
 const evalsDir = import.meta.dirname;
 const promptsPath = path.join(evalsDir, "prompts.json");
@@ -52,30 +53,28 @@ async function listStagingTools(url: string, token: string): Promise<McpToolInfo
   }
 }
 
-async function main() {
-  const parsedConfig = readEvalConfig(process.env);
-  if (!parsedConfig.ok) {
-    if (parsedConfig.missing.length) {
-      console.error(`Missing required setting(s) in .dev.vars or environment: ${parsedConfig.missing.join(", ")}`);
-    } else {
-      console.error(`Invalid setting: ${parsedConfig.invalid}`);
-    }
-    process.exit(1);
-  }
-  const { config } = parsedConfig;
+// --via=claude-api (the default) sends each prompt to the Claude API; --via=claude-code runs it in Claude Code instead.
+function readVia(): "claude-api" | "claude-code" {
+  const via = process.argv.find((arg) => arg.startsWith("--via="))?.slice("--via=".length) ?? "claude-api";
+  if (via !== "claude-api" && via !== "claude-code") throw new Error("--via must be claude-api or claude-code");
+  return via;
+}
 
-  const rawPrompts = JSON.parse(await readFile(promptsPath, "utf8")) as unknown;
-  const { prompts } = evalPromptsFileSchema.parse(rawPrompts);
-  const connectorPrompts = prompts.filter((item) => item.connector);
+const claudeCodeMethod =
+  "Claude Code in print mode (`claude -p`), one fresh session per prompt on a Claude plan with no API key. " +
+  "Each session saw only this server's tools: no built-in tools, no other MCP server, no user or project settings. " +
+  "Only tools marked read-only could run; any other tool the model chose was refused before it reached the server. " +
+  "A connector prompt's one session is scored for both parts. A choice-only prompt stopped at its first tool, so its tokens aren't counted.";
 
-  const mcpTools = await listStagingTools(config.stagingMcpUrl, config.stagingToken);
-  const anthropicTools = toAnthropicTools(mcpTools);
-  const readOnlyConfigs = readOnlyToolConfigs(mcpTools);
-  if (Object.keys(readOnlyConfigs).length === 0) {
-    console.error("Staging server exposed no tools with readOnlyHint: true.");
-    process.exit(1);
-  }
-
+// The Claude API run: Part 1 offers the tools without running them, Part 2 lets the API's MCP connector call the read-only ones.
+async function runThroughApi(
+  config: EvalConfig,
+  prompts: readonly EvalPrompt[],
+  connectorPrompts: readonly EvalPrompt[],
+  anthropicTools: ReturnType<typeof toAnthropicTools>,
+  readOnlyConfigs: ReturnType<typeof readOnlyToolConfigs>,
+) {
+  if (!config.anthropicApiKey) throw new Error("ANTHROPIC_API_KEY is needed for --via=claude-api.");
   // Let the SDK handle retries with its defaults. Never set temperature, tool_choice, or thinking.
   const anthropic = new Anthropic({ apiKey: config.anthropicApiKey });
 
@@ -118,9 +117,75 @@ async function main() {
     connectorResults.push(score);
     console.log(`[connector ${score.id}] ${score.passed ? "PASS" : "FAIL"} ${score.actualTool ?? "none"} (${score.reason})`);
   }
+  return { choiceResults, connectorResults };
+}
+
+// The Claude Code run (see claude-code.ts). Each prompt is one fresh session, scored with the same functions as the API run.
+async function runThroughClaudeCode(config: EvalConfig, prompts: readonly EvalPrompt[], readOnlyTools: readonly string[]) {
+  const choiceResults: ChoiceScore[] = [];
+  const connectorResults: ConnectorScore[] = [];
+  let costUsd = 0;
+  for (const item of prompts) {
+    const run = await runInClaudeCode({
+      prompt: item.prompt,
+      mcpUrl: config.stagingMcpUrl,
+      token: config.stagingToken,
+      model: config.model,
+      readOnlyTools,
+      stopAtFirstTool: !item.connector,
+    });
+    if (run.failure) console.warn(`[${item.id}] ${run.failure}`);
+    costUsd += run.costUsd ?? 0;
+    const choice = scoreChoiceResponse(item, asChoiceResponse(run));
+    choiceResults.push(choice);
+    console.log(`[choice ${choice.id}] ${choice.passed ? "PASS" : "FAIL"} ${choice.actualTool ?? "none"} (${choice.reason})`);
+    if (item.connector) {
+      const connector = scoreConnectorResponse(item, asConnectorResponse(run));
+      connectorResults.push(connector);
+      console.log(`[connector ${connector.id}] ${connector.passed ? "PASS" : "FAIL"} ${connector.actualTool ?? "none"} (${connector.reason})`);
+    }
+  }
+  console.log(`Claude Code reported $${costUsd.toFixed(2)} of usage for the sessions that ran to the end, counted against the Claude plan.`);
+  return { choiceResults, connectorResults };
+}
+
+async function main() {
+  const via = readVia();
+  const parsedConfig = readEvalConfig(process.env, { apiKeyRequired: via === "claude-api" });
+  if (!parsedConfig.ok) {
+    if (parsedConfig.missing.length) {
+      console.error(`Missing required setting(s) in .dev.vars or environment: ${parsedConfig.missing.join(", ")}`);
+    } else {
+      console.error(`Invalid setting: ${parsedConfig.invalid}`);
+    }
+    process.exit(1);
+  }
+  const { config } = parsedConfig;
+
+  const rawPrompts = JSON.parse(await readFile(promptsPath, "utf8")) as unknown;
+  const { prompts } = evalPromptsFileSchema.parse(rawPrompts);
+  const connectorPrompts = prompts.filter((item) => item.connector);
+
+  const mcpTools = await listStagingTools(config.stagingMcpUrl, config.stagingToken);
+  const anthropicTools = toAnthropicTools(mcpTools);
+  const readOnlyConfigs = readOnlyToolConfigs(mcpTools);
+  if (Object.keys(readOnlyConfigs).length === 0) {
+    console.error("Staging server exposed no tools with readOnlyHint: true.");
+    process.exit(1);
+  }
+
+  const { choiceResults, connectorResults } = via === "claude-code"
+    ? await runThroughClaudeCode(config, prompts, Object.keys(readOnlyConfigs))
+    : await runThroughApi(config, prompts, connectorPrompts, anthropicTools, readOnlyConfigs);
 
   const date = new Date().toISOString().slice(0, 10);
-  const markdown = formatResultsMarkdown({ date, model: config.model, choiceResults, connectorResults });
+  const markdown = formatResultsMarkdown({
+    date,
+    model: config.model,
+    method: via === "claude-code" ? claudeCodeMethod : undefined,
+    choiceResults,
+    connectorResults,
+  });
   await writeFile(resultsPath, markdown, "utf8");
 
   const summary = summarizeResults(choiceResults, connectorResults);

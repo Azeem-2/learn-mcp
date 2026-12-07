@@ -110,6 +110,11 @@ describe("eval scoring helpers", () => {
     expect(JSON.stringify(missing)).not.toContain("sk-secret-value");
     expect(readEvalConfig({ ANTHROPIC_API_KEY: "k", STAGING_MCP_URL: "https://example.com/mcp", STAGING_TOKEN: "t" }))
       .toEqual({ ok: true, config: { anthropicApiKey: "k", stagingMcpUrl: "https://example.com/mcp", stagingToken: "t", model: defaultEvalModel } });
+
+    // --via=claude-code runs on a Claude plan's login, so only then may the API key be missing.
+    const noKey = readEvalConfig({ STAGING_MCP_URL: "https://example.com/mcp", STAGING_TOKEN: "t" }, { apiKeyRequired: false });
+    expect(noKey.ok && noKey.config.anthropicApiKey).toBeNull();
+    expect(readEvalConfig({ STAGING_MCP_URL: "https://example.com/mcp", STAGING_TOKEN: "t" })).toEqual({ ok: false, missing: ["ANTHROPIC_API_KEY"] });
   });
 
   it("scores choice, dashboard sections, connector responses and summarizes results", () => {

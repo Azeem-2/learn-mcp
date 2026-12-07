@@ -1,17 +1,12 @@
 # Tool & Widget Eval Results
 
-> **How this run was made.** No Anthropic API key was used, so `npm run evals` did not run. Instead, Claude Code subagents acted as the model under test:
-> each loaded this step's real tool list from the deployed server (34 tools, through the claude.ai connector, signed in as Test A, an admin),
-> saw only the prompts (never the expected tools), and chose one tool and its arguments per prompt. For the connector prompts they really called the tool,
-> read-only tools only. Their answers were then scored with this folder's own `scoring.ts`. Differences from the API run: one agent answered every prompt
-> in the same context rather than in fresh requests, the connector part ran through claude.ai's connector rather than the API's MCP connector, and no token counts were recorded.
-
 - **Date:** 2026-12-07
-- **Model:** `claude-opus-5-5 (Claude Code subagent)`
+- **Model:** `claude-opus-5-5`
+- **How it ran:** Claude Code in print mode (`claude -p`), one fresh session per prompt on a Claude plan with no API key. Each session saw only this server's tools: no built-in tools, no other MCP server, no user or project settings. Only tools marked read-only could run; any other tool the model chose was refused before it reached the server. A connector prompt's one session is scored for both parts. A choice-only prompt stopped at its first tool, so its tokens aren't counted.
 - **Overall pass rate:** 25/25 (100.0%) — PASS (threshold: 90%)
 - **Part 1 (choice only):** 20/20 (100.0%)
 - **Part 2 (read-only MCP connector):** 5/5 (100.0%)
-- **Tokens used:** input 0, output 0, cache write 0, cache read 0
+- **Tokens used:** input 40, output 8,430, cache write 17,162, cache read 238,570
 
 ## Part 1: Tool Choice Only
 

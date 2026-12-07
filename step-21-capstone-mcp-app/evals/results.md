@@ -1,24 +1,19 @@
 # Stockroom Inventory — Tool & Screen Eval Results
 
-> **How this run was made.** No Anthropic API key was used, so `npm run evals` did not run. Instead, Claude Code subagents acted as the model under test:
-> each loaded this step's real tool list from the deployed server (27 tools, through the claude.ai connector, signed in as Test A, an admin),
-> saw only the prompts (never the expected tools), and chose one tool and its arguments per prompt. For the connector prompts they really called the tool,
-> read-only tools only. Their answers were then scored with this folder's own `scoring.ts`. Differences from the API run: one agent answered every prompt
-> in the same context rather than in fresh requests, the connector part ran through claude.ai's connector rather than the API's MCP connector, and no token counts were recorded.
-
 - **Date:** 2026-12-07
-- **Model:** `claude-opus-5-5 (Claude Code subagent)`
-- **Overall pass rate:** 34/34 (100.0%) — PASS (threshold: 90%)
-- **Part 1 (choice only):** 28/28 (100.0%)
-- **Part 2 (read-only MCP connector):** 6/6 (100.0%)
-- **Tokens used:** input 0, output 0, cache write 0, cache read 0
+- **Model:** `claude-opus-5-5`
+- **How it ran:** Claude Code in print mode (`claude -p`), one fresh session per prompt on a Claude plan with no API key. Each session saw only this server's tools: no built-in tools, no other MCP server, no user or project settings. Only tools marked read-only could run; any other tool the model chose was refused before it reached the server. A connector prompt's one session is scored for both parts. A choice-only prompt stopped at its first tool, so its tokens aren't counted.
+- **Overall pass rate:** 31/34 (91.2%) — PASS (threshold: 90%)
+- **Part 1 (choice only):** 26/28 (92.9%)
+- **Part 2 (read-only MCP connector):** 5/6 (83.3%)
+- **Tokens used:** input 52, output 5,682, cache write 35,808, cache read 241,482
 
 ## Part 1: Tool Choice Only
 
 | ID | Role | Prompt | Expected tool(s) | Actual tool | Expected widget | Result | Reason |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 01 | staff | Show me all products that are currently low on stock. | list_stock | list_stock | ui://stockroom/stock-table.html | PASS | ok |
-| 02 | staff | List our Beverage items and how many we have on hand. | list_stock | list_stock | ui://stockroom/stock-table.html | PASS | ok |
+| 02 | staff | List our Beverage items and how many we have on hand. | list_stock | list_stock | ui://stockroom/stock-table.html | FAIL | argument "category" did not match expected "Beverages" |
 | 03 | staff | Check stock across the warehouse for anything matching 'olive oil'. | list_stock | list_stock | ui://stockroom/stock-table.html | PASS | ok |
 | 04 | staff | Look up full details, location breakdown, and recent stock movements for SKU NW-TEA-01. | get_product | get_product | — | PASS | ok |
 | 05 | staff | We just shipped 5 units of product 1 from location 1 for a customer sale. Record that stock movement. | record_stock_movement | record_stock_movement | — | PASS | ok |
@@ -38,7 +33,7 @@
 | 19 | manager | Give me a full stockroom health dashboard: key KPIs, stock value by category, low-stock items, and submitted purchase orders. | show_inventory_dashboard | show_inventory_dashboard | ui://stockroom/inventory-dashboard.html | PASS | ok |
 | 20 | manager | Show me an inventory KPI dashboard with low-stock count, stock value, and open purchase orders. | show_inventory_dashboard | show_inventory_dashboard | ui://stockroom/inventory-dashboard.html | PASS | ok |
 | 21 | staff | What are our weekly reorder review steps and company reorder rules? | get_reorder_guide | get_reorder_guide | — | PASS | ok |
-| 22 | manager | Update our company playbook so orders go out on Tuesdays before 14:00 and the Operations Manager approves POs over 2500. | update_playbook | update_playbook | — | PASS | ok |
+| 22 | manager | Update our company playbook so orders go out on Tuesdays before 14:00 and the Operations Manager approves POs over 2500. | update_playbook | get_reorder_guide | — | FAIL | chose get_reorder_guide, expected update_playbook |
 | 23 | manager | Change our company currency to GBP and set a 15 percent low-stock buffer. | update_company_settings | update_company_settings | — | PASS | ok |
 | 24 | manager | Show the last 20 refused entries in our audit log. | list_audit_log | list_audit_log | — | PASS | ok |
 | 25 | manager | Invite priya@northwind.example to our company as staff. | invite_member | invite_member | — | PASS | ok |
@@ -51,7 +46,7 @@
 | ID | Prompt | Expected tool(s) | Actual tool | Tool error | Result | Reason |
 | --- | --- | --- | --- | --- | --- | --- |
 | 01 | Show me all products that are currently low on stock. | list_stock | list_stock | no | PASS | ok |
-| 02 | List our Beverage items and how many we have on hand. | list_stock | list_stock | no | PASS | ok |
+| 02 | List our Beverage items and how many we have on hand. | list_stock | list_stock | no | FAIL | argument "category" did not match expected "Beverages" |
 | 04 | Look up full details, location breakdown, and recent stock movements for SKU NW-TEA-01. | get_product | get_product | no | PASS | ok |
 | 07 | Who supplies product 4, and what are their unit costs and lead times? | list_suppliers | list_suppliers | no | PASS | ok |
 | 14 | List all purchase orders waiting for manager approval. | list_purchase_orders | list_purchase_orders | no | PASS | ok |
@@ -59,4 +54,4 @@
 
 ## Confused Tool Pairs
 
-- None.
+- `update_playbook` -> `get_reorder_guide` (1x: prompts 22)

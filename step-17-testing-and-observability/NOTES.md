@@ -7,7 +7,7 @@ https://learn-mcp-step-17.learn-mcp-azeem-2.workers.dev/mcp
 ## About this step
 
 - **Personal explanation:** I added automated checks, prompts that test which tool the model chooses, and structured logs. The architecture check also catches code that bypasses the normal database access path.
-- **Done when:** The 196 local tests passed, deliberate failures were caught, and the connector-based eval passed. GitHub CI passed on 7 December 2026 (`ci-passing.png`). A real trace was found in Cloudflare on 8 December 2026 (`trace.png`). The API eval still needs checking.
+- **Done when:** The 196 local tests passed, deliberate failures were caught, and the connector-based eval passed. GitHub CI passed on 7 December 2026 (`ci-passing.png`). A real trace was found in Cloudflare on 8 December 2026 (`trace.png`). The evals passed through Claude Code on 8 December 2026, 35 of 35.
 - **Learning goal:** I wanted to learn how to tell apart a code bug, a bad tool choice, and a problem that only appears in a live request.
 
 ## Where things are
@@ -38,7 +38,7 @@ Architecture check FAILED.
 
 As in step 16, with the new step's names. No new migrations.
 
-To run the evals after deploying, add these to `.dev.vars` and run `npm run evals`. Each run costs a little:
+To run the evals after deploying, add these to `.dev.vars` and run `npm run evals` (through the Claude API, which costs a little), or `npm run evals -- --via=claude-code` (through Claude Code on a Claude plan, with no API key, so `ANTHROPIC_API_KEY` isn't needed):
 
 - `ANTHROPIC_API_KEY`
 - `STAGING_MCP_URL`: this step's `/mcp` URL
@@ -55,10 +55,10 @@ To run the evals after deploying, add these to `.dev.vars` and run `npm run eval
 | Two test people from two companies on the deployed server: an import (9 rows saved, 3 refused with reasons), a report with approval, and events. The other company couldn't see the import, approve the report or reuse a confirmation | PASSED, 4 December 2026 |
 | Sign-in on the Workers Free plan | PASSED, but it can fail. Cloudflare allows about 10 ms of CPU per request, and this server's sign-in needs over 100 ms, so it sometimes refuses with error 1102 |
 | Manual pass, prompts 01 and 27 only, on 6 December 2026 | PASSED in claude.ai and ChatGPT: `get_sales_summary` drew the revenue chart widget (January to June 2026, 9,127.89, 119 orders), and `list_my_companies` showed one company, Test A's company, as admin. ChatGPT's first try guessed snake_case parameter names and failed; the retry worked |
-| The eval set (30 prompts) | PASSED on 7 December 2026, 35 of 35 (choice 30 of 30, read-only calls 5 of 5, no tool errors). It was run by Claude Code subagents instead of `npm run evals`, because no API key was used. Each subagent loaded the deployed server's real tools through the claude.ai connector (as Test A), saw only the prompts, chose a tool and its arguments for each, and really called the read-only ones for the connector prompts. The answers were scored with this folder's own `evals/scoring.ts`, and a planted wrong answer was caught, so the scorer can fail. Not the same as the API run: one agent answered every prompt in one context, and no tokens were counted (`evals/results.md`) |
+| The eval set (30 prompts), through Claude Code | PASSED on 8 December 2026, 35 of 35 (choice 30 of 30, read-only calls 5 of 5, no tool errors), against the deployed server; run with `npm run evals -- --via=claude-code` (`evals/claude-code.ts`): one fresh Claude Code session (`claude -p`, `claude-opus-5-5`, effort low) per prompt on the Claude plan, with no API key, signed in to the server as Test A and seeing only its tools. Only read-only tools could run, so any other tool the model chose was refused before it reached the server; the audit log afterwards showed only read-only calls (`evals/results.md`). An earlier run on 7 December by Claude Code subagents, all prompts in one context, also scored 35 of 35 |
 | CI on GitHub (`.github/workflows/step-17.yml`) | PASSED on 7 December 2026, after the push of commit 7a312dd (`ci-passing.png`) |
 | A real trace in Cloudflare (Workers & Pages → learn-mcp-step-17 → Observability → Traces) | PASSED on 8 December 2026: a `list_orders` call through the Step 17 connector showed up as trace `8f97bea0…` (2.82 s, 16 spans): the sign-in lookups in D1, the company's Postgres transaction through Hyperdrive, the rate-limit check in the user's Durable Object, then the `mcp.tool` span (273 ms) with `mcp.tool = "list_orders"`, `mcp.result = "ok"`, `tenant.org_id` and `request.id` (`trace.png`) |
-| The other 28 manual-pass prompts, Claude Desktop, `npm run evals` through the API | NOT RUN |
+| The other 28 manual-pass prompts, Claude Desktop, and `npm run evals` through the Claude API (needs an API key) | NOT RUN |
 
 One logging test (`test/observability.test.ts`) failed once in a full run, and the cause wasn't found. It passed in every full run after that. If it fails in CI, read its message before running it again.
 

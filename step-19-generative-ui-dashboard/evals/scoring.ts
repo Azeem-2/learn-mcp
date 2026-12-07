@@ -36,7 +36,8 @@ export type EvalBaseline = z.infer<typeof evalBaselineSchema>;
 export const requiredPassRate = (baseline: EvalBaseline): number => Math.max(passThreshold, baseline.passRate);
 export const meetsBaseline = (passRate: number, baseline: EvalBaseline): boolean => passRate >= requiredPassRate(baseline);
 
-export type EvalConfig = { anthropicApiKey: string; stagingMcpUrl: string; stagingToken: string; model: string };
+// anthropicApiKey is null for --via=claude-code, which runs on a Claude plan's login instead.
+export type EvalConfig = { anthropicApiKey: string | null; stagingMcpUrl: string; stagingToken: string; model: string };
 export type EvalConfigResult = { ok: true; config: EvalConfig } | { ok: false; missing: string[]; invalid?: string };
 export type McpToolInfo = {
   name: string;
@@ -86,8 +87,9 @@ export type ConfusedPair = { expected: string; actual: string; count: number; pr
 
 const requiredKeys = ["ANTHROPIC_API_KEY", "STAGING_MCP_URL", "STAGING_TOKEN"] as const;
 
-export function readEvalConfig(env: Record<string, string | undefined>): EvalConfigResult {
-  const missing = requiredKeys.filter((key) => !env[key]?.trim());
+export function readEvalConfig(env: Record<string, string | undefined>, options: { apiKeyRequired?: boolean } = {}): EvalConfigResult {
+  const apiKeyRequired = options.apiKeyRequired ?? true;
+  const missing = requiredKeys.filter((key) => (apiKeyRequired || key !== "ANTHROPIC_API_KEY") && !env[key]?.trim());
   if (missing.length) return { ok: false, missing: [...missing] };
   const stagingMcpUrl = env.STAGING_MCP_URL!.trim();
   try {
@@ -101,7 +103,7 @@ export function readEvalConfig(env: Record<string, string | undefined>): EvalCon
   return {
     ok: true,
     config: {
-      anthropicApiKey: env.ANTHROPIC_API_KEY!.trim(),
+      anthropicApiKey: apiKeyRequired ? env.ANTHROPIC_API_KEY!.trim() : null,
       stagingMcpUrl,
       stagingToken: env.STAGING_TOKEN!.trim(),
       model: env.EVAL_MODEL?.trim() || defaultEvalModel,
@@ -255,13 +257,14 @@ export function summarizeResults(
 const pct = (passed: number, total: number) => (total === 0 ? "0.0%" : `${((passed / total) * 100).toFixed(1)}%`);
 const cell = (text: string) => text.replace(/[\r\n]+/g, " ").replace(/\|/g, "\\|");
 
-export function formatResultsMarkdown(input: { date: string; model: string; choiceResults: readonly ChoiceScore[]; connectorResults: readonly ConnectorScore[] }): string {
+export function formatResultsMarkdown(input: { date: string; model: string; method?: string; choiceResults: readonly ChoiceScore[]; connectorResults: readonly ConnectorScore[] }): string {
   const summary = summarizeResults(input.choiceResults, input.connectorResults);
   const lines = [
     "# Tool & Widget Eval Results",
     "",
     `- **Date:** ${input.date}`,
     `- **Model:** \`${input.model}\``,
+    ...(input.method ? [`- **How it ran:** ${input.method}`] : []),
     `- **Overall pass rate:** ${summary.totalPassed}/${summary.totalCount} (${pct(summary.totalPassed, summary.totalCount)}) — ${summary.meetsThreshold ? "PASS" : "FAIL"} (threshold: ${(passThreshold * 100).toFixed(0)}%)`,
     `- **Part 1 (choice only):** ${summary.choicePassed}/${summary.choiceTotal} (${pct(summary.choicePassed, summary.choiceTotal)})`,
     `- **Part 2 (read-only MCP connector):** ${summary.connectorPassed}/${summary.connectorTotal} (${pct(summary.connectorPassed, summary.connectorTotal)})`,
