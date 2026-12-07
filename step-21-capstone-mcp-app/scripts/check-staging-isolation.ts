@@ -22,6 +22,22 @@ class McpCaller {
     this.token = token;
   }
 
+  // The Workers Free plan allows about 10 ms of CPU per request and refuses some requests with HTTP 503
+  // (error 1102) before they finish. Retry those, but never a call that adds stock to a draft: a refused
+  // attempt may already have saved, so repeating it could double the line and must fail the check instead.
+  private async send(method: string, params: Record<string, unknown>, headers: Record<string, string>, body: string) {
+    const items = (params.arguments as { items?: { quantity?: number }[] } | undefined)?.items;
+    const adds = method === "tools/call" && /^add_to_(po_)?draft$/.test(String(params.name)) && items?.some((i) => (i.quantity ?? 0) > 0);
+    const attempts = adds ? 1 : 6;
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(this.url, { method: "POST", headers, body });
+      if (response.status !== 503 || attempt >= attempts) return response;
+      await response.body?.cancel();
+      console.error(`${this.label} ${method} was refused with HTTP 503 (CPU limit). Retrying (${attempt} of ${attempts - 1}).`);
+      await new Promise((resolve) => setTimeout(resolve, 10_000 * attempt));
+    }
+  }
+
   async rpc(method: string, params: Record<string, unknown> = {}): Promise<RpcReply> {
     const id = this.nextId++;
     const target = method === "resources/read" || method === "skills/get" ? params.uri : params.name;
@@ -46,7 +62,7 @@ class McpCaller {
         },
       },
     });
-    const response = await fetch(this.url, { method: "POST", headers, body });
+    const response = await this.send(method, params, headers, body);
     if (!response.ok) throw new Error(`${this.label} ${method} failed with HTTP ${response.status}.`);
     const text = await response.text();
     if (response.headers.get("content-type")?.startsWith("text/event-stream")) {
@@ -100,7 +116,10 @@ async function collectReadSnapshot(caller: McpCaller, claims: { orgId: string; u
 
   const skillsReply = await caller.rpc("skills/list");
   rawResponses["skills/list"] = JSON.stringify(skillsReply);
-  const skills = ((skillsReply.result?.skills ?? []) as { name: string }[]).map((s) => s.name);
+  // The 2026-07-28 skills list puts each skill's name in its frontmatter, not at the top level.
+  const skills = ((skillsReply.result?.skills ?? []) as { name?: string; frontmatter?: { name?: string } }[])
+    .map((s) => s.frontmatter?.name ?? s.name)
+    .filter((name): name is string => typeof name === "string");
   let companyPlaybook: string | null = null;
   if (skills.includes("company-playbook")) {
     const readPlaybook = await caller.rpc("resources/read", { uri: playbookUri });
