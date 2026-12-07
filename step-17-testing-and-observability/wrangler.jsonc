@@ -1,0 +1,123 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-17",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  // Bundles the widgets before every dev run and deploy.
+  "build": { "command": "npm run build:widgets", "watch_dir": "widgets" },
+  // Bundle skill markdown files as text while keeping Wrangler's default .html text rule active.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": {
+    "enabled": true,
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    }
+  },
+  // Local development overrides this in .dev.vars. BETTER_AUTH_SECRET is a Wrangler secret.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-17.learn-mcp-azeem-2.workers.dev" },
+  "secrets": { "required": ["BETTER_AUTH_SECRET", "REQUEST_STATE_SECRET"] },
+  // Placeholder IDs: replace each with the real one after creating the resource (see NOTES.md).
+  // Neon, through Hyperdrive. Query caching must be off (see NOTES.md).
+  // HYPERDRIVE is the shared database. Each enterprise company adds one binding for its own database.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "78fc9719c702436fb0732c610510f81a" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "492cfbf44ac548379cc9c05e495baf4a" }
+  ],
+  // Workers AI, for embeddings.
+  "ai": { "binding": "AI" },
+  // Cached company settings.
+  "kv_namespaces": [{ "binding": "CACHE", "id": "dd73d2c73c354de0a46b1e60aa049e42" }],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-17-auth",
+      "database_id": "7ae3d559-4117-4d7c-b78b-ea22b7441d07",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-user draft orders and write-tool rate limits, plus per-company webhook subscriptions.
+  "durable_objects": {
+    "bindings": [
+      { "name": "USER_STATE", "class_name": "UserState" },
+      { "name": "EVENT_SUBSCRIPTIONS", "class_name": "EventSubscriptions" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] },
+    { "tag": "v2", "new_sqlite_classes": ["EventSubscriptions"] }
+  ],
+  // Background bulk order imports and MCP event fan-out/delivery, each with its dead-letter queue.
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-17-order-imports" },
+      { "binding": "EVENTS", "queue": "learn-mcp-step-17-events" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-17-order-imports",
+        // Keep each invocation small: one message already holds up to 50 order rows.
+        "max_batch_size": 5,
+        // Wait at most 5 seconds to fill a batch so small imports start quickly.
+        "max_batch_timeout": 5,
+        // Retry transient database or network errors up to 3 times before moving to the dead-letter queue.
+        "max_retries": 3,
+        // Wait 30 seconds before retrying so a busy or sleeping database has time to recover.
+        "retry_delay": 30,
+        // Exhausted messages move here instead of being dropped after retries run out.
+        "dead_letter_queue": "learn-mcp-step-17-order-imports-dlq"
+      },
+      {
+        // Marks exhausted messages' unrecorded rows as failed so the import finishes instead of waiting forever.
+        "queue": "learn-mcp-step-17-order-imports-dlq",
+        // Small batches keep each dead-letter database transaction short.
+        "max_batch_size": 5,
+        // Process dead-letter messages promptly so status updates quickly.
+        "max_batch_timeout": 5,
+        // This is the last chance to finish the import, so keep trying for about 100 minutes.
+        "max_retries": 20,
+        "retry_delay": 300
+      },
+      {
+        "queue": "learn-mcp-step-17-events",
+        // Small batches keep webhook fan-out and delivery latency low.
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        // Retry transient endpoint or database failures before moving to the dead-letter queue.
+        "max_retries": 4,
+        "retry_delay": 10,
+        "dead_letter_queue": "learn-mcp-step-17-events-dlq"
+      },
+      {
+        // Marks exhausted webhook deliveries abandoned for watermark tracking.
+        "queue": "learn-mcp-step-17-events-dlq",
+        "max_batch_size": 10,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "retry_delay": 60
+      }
+    ]
+  },
+  // Sweeps any outbox events whose initial queue send failed after commit. The next order also sends them,
+  // so a few runs a day are enough. Running often would keep the Neon database awake and use up its free hours.
+  "triggers": {
+    "crons": ["0 */6 * * *"]
+  },
+  // Durable year-end sales report runs.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-17-sales-reports",
+      "binding": "SALES_REPORTS",
+      "class_name": "GenerateSalesReport"
+    }
+  ]
+}

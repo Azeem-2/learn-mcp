@@ -1,0 +1,30 @@
+name: Step 17 tests and architecture check
+on:
+  push:
+    paths: ["step-17-testing-and-observability/**", ".github/workflows/step-17.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: step-17-testing-and-observability
+    env:
+      # Placeholders: the tests use a local database, never a real one.
+      CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE: postgres://a:b@127.0.0.1:1/x
+      CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE: postgres://a:b@127.0.0.1:1/x
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-17-testing-and-observability/package-lock.json
+      - run: npm ci
+      - run: bash scripts/check-architecture.sh
+      - run: npm run typecheck
+      # Includes the cross-tenant suite.
+      - run: npm test
+      - run: npm run eval:retrieval:test

@@ -1,0 +1,10 @@
+# Copy to .dev.vars (never commit it). Create the secret with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-a-random-secret
+REQUEST_STATE_SECRET=replace-with-another-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+# Add EMBEDDER=test to work without Workers AI. Searches then match words, not meaning.
+
+# Evals only (used by `npm run evals`, not by the Worker or its types):
+ANTHROPIC_API_KEY=replace-with-your-anthropic-api-key
+STAGING_MCP_URL=https://learn-mcp-step-17.your-subdomain.workers.dev/mcp
+STAGING_TOKEN=replace-with-a-staging-bearer-token

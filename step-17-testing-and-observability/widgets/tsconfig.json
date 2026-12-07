@@ -1,0 +1,6 @@
+{
+  // Widgets run in a browser, so they need the DOM's types instead of the Worker's.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "lib": ["ES2024", "DOM", "DOM.Iterable"], "jsx": "react-jsx", "types": [] },
+  "include": [".", "../test/widgets-ui.test.ts"]
+}
