@@ -7,7 +7,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: step-08-semantic-search-pgvector
@@ -20,6 +20,7 @@ jobs:
           cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
       - run: npm ci
       - run: npm run typecheck
-      - run: npm test
+      # One test file at a time: parallel files time out on the smaller GitHub runners.
+      - run: npm test -- --maxWorkers=1 --testTimeout=60000
       # Fails when fewer answers are found, or a question the policies don't cover gets an answer.
       - run: npm run eval:retrieval:test

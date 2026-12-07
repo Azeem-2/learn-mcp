@@ -7,7 +7,7 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: step-17-testing-and-observability
@@ -26,5 +26,5 @@ jobs:
       - run: bash scripts/check-architecture.sh
       - run: npm run typecheck
       # Includes the cross-tenant suite.
-      - run: npm test
+      - run: npm test -- --maxWorkers=1 --testTimeout=60000
       - run: npm run eval:retrieval:test

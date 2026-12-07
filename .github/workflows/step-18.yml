@@ -37,7 +37,7 @@ jobs:
   verify:
     name: Typecheck, Architecture, and Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: step-18-deploy-and-test
@@ -62,7 +62,7 @@ jobs:
         run: bash scripts/check-architecture.sh
 
       - name: Workers test suite
-        run: npm test
+        run: npm test -- --maxWorkers=1 --testTimeout=60000
 
       - name: Retrieval evals (offline)
         run: npm run eval:retrieval:test
