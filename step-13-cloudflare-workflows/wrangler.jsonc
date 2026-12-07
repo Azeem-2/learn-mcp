@@ -1,0 +1,83 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-13",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  // Bundles the widgets before every dev run and deploy.
+  "build": { "command": "npm run build:widgets", "watch_dir": "widgets" },
+  // Bundle skill markdown files as text while keeping Wrangler's default .html text rule active.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "observability": {
+    "enabled": false
+  },
+  // Local development overrides this in .dev.vars. BETTER_AUTH_SECRET is a Wrangler secret.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-13.learn-mcp-azeem.workers.dev" },
+  "secrets": { "required": ["BETTER_AUTH_SECRET"] },
+  // Placeholder IDs: replace each with the real one after creating the resource (see NOTES.md).
+  // Neon, through Hyperdrive. Query caching must be off (see NOTES.md).
+  // HYPERDRIVE is the shared database. Each enterprise company adds one binding for its own database.
+  "hyperdrive": [
+    { "binding": "HYPERDRIVE", "id": "693017ef05fd4da9b0043bf04bf17556" },
+    { "binding": "HYPERDRIVE_ENTERPRISE", "id": "d8929646dd66450d90f764ee37df6e81" }
+  ],
+  // Workers AI, for embeddings.
+  "ai": { "binding": "AI" },
+  // Cached company settings.
+  "kv_namespaces": [{ "binding": "CACHE", "id": "1670196842364b478bee1895ae72d73d" }],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-13-auth",
+      "database_id": "a78cbbde-4ec5-4522-9a48-ba39a179163b",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-user draft orders and write-tool rate limits.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["UserState"] }
+  ],
+  // Background bulk order imports and their dead-letter queue.
+  "queues": {
+    "producers": [
+      { "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-13-order-imports" }
+    ],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-13-order-imports",
+        // Keep each invocation small: one message already holds up to 50 order rows.
+        "max_batch_size": 5,
+        // Wait at most 5 seconds to fill a batch so small imports start quickly.
+        "max_batch_timeout": 5,
+        // Retry transient database or network errors up to 3 times before moving to the dead-letter queue.
+        "max_retries": 3,
+        // Wait 30 seconds before retrying so a busy or sleeping database has time to recover.
+        "retry_delay": 30,
+        // Exhausted messages move here instead of being dropped after retries run out.
+        "dead_letter_queue": "learn-mcp-step-13-order-imports-dlq"
+      },
+      {
+        // Marks exhausted messages' unrecorded rows as failed so the import finishes instead of waiting forever.
+        "queue": "learn-mcp-step-13-order-imports-dlq",
+        // Small batches keep each dead-letter database transaction short.
+        "max_batch_size": 5,
+        // Process dead-letter messages promptly so status updates quickly.
+        "max_batch_timeout": 5,
+        // This is the last chance to finish the import, so keep trying for about 100 minutes.
+        "max_retries": 20,
+        "retry_delay": 300
+      }
+    ]
+  },
+  // Durable year-end sales report runs.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-13-sales-reports",
+      "binding": "SALES_REPORTS",
+      "class_name": "GenerateSalesReport"
+    }
+  ]
+}
