@@ -36,6 +36,7 @@ As in step 19, with the new step's names. Also:
 | --- | --- |
 | Typecheck, architecture check and config check | PASSED |
 | `npm test` | PASSED, 234 tests. Stripe's replies are simulated |
+| Dashboard-wide customer and product filter, carried over from step 19 (8 December 2026) | `npm test` PASSED, 235 tests, and redeployed (version `db9a6a65`). The test config now blanks the Stripe settings, because one billing test failed locally when `.dev.vars` held Stripe test keys; CI has no `.dev.vars`, so it never saw this |
 | Planted bugs: forged webhook, a member upgrades, an unpaid checkout gives a plan, a second checkout for a paying company, another subscription changes the plan, a late message undoes a plan, an unpaid subscription counts as cancelled, one call too many, companies share a counter, calls go through when the count fails | PASSED, 10 of 10 caught |
 | `npm audit`, and a dry run of both environments | PASSED |
 | Two test people from two companies on the deployed server: an import (9 rows saved, 3 refused with reasons), a report with approval, and events. The other company couldn't see the import, approve the report or reuse a confirmation | PASSED, 4 December 2026 |

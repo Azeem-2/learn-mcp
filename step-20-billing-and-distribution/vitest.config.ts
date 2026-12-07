@@ -21,6 +21,12 @@ export default defineConfig(async () => ({
         BETTER_AUTH_SECRET: "test-only-secret-with-at-least-32-characters",
         REQUEST_STATE_SECRET: "test-only-request-state-secret-at-least-32-bytes",
         EMBEDDER: "test",
+        // Blank, so a local .dev.vars with Stripe test keys never leaks into the tests.
+        // Billing tests pass their own keys through billingEnv().
+        STRIPE_SECRET_KEY: "",
+        STRIPE_WEBHOOK_SECRET: "",
+        STRIPE_PRICE_TEAM: "",
+        STRIPE_PRICE_BUSINESS: "",
         TEST_URLS: urls,
         TEST_ENTERPRISE_URLS: enterpriseUrls,
         TEST_MIGRATIONS: await readD1Migrations(path.join(import.meta.dirname, "migrations")),

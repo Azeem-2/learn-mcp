@@ -52,6 +52,9 @@ type SectionInput = z.infer<typeof sectionInputSchema>;
 const dashboardInputSchema = z.strictObject({
   title: plainText(120).describe("Short heading describing the user's question"),
   ...dateRange,
+  // Dashboard-wide filters, so KPIs, chart and table all describe the same customer or product.
+  customer: filterText.describe("Limit every section to one customer (part of the name), for a dashboard about a customer"),
+  product: filterText.describe("Limit every section to one product (part of the name), for a dashboard about a product"),
   sections: z.array(sectionInputSchema).min(1).max(4).describe("1 to 4 sections to compose on screen"),
 }).refine(({ from, to }) => !from || !to || from <= to, "from must not be after to.");
 
@@ -108,6 +111,8 @@ const dashboardOutputSchema = z.strictObject({
   title: z.string(),
   from: date.nullable(),
   to: date.nullable(),
+  customer: z.string().nullable(),
+  product: z.string().nullable(),
   sections: z.array(sectionOutputSchema),
 });
 type DashboardOutput = z.infer<typeof dashboardOutputSchema>;
@@ -141,7 +146,8 @@ function failedSection(section: SectionInput, error: string): SectionOutput {
 
 function formatText(data: DashboardOutput): string {
   const range = data.from && data.to ? `${data.from} to ${data.to}` : data.from ? `from ${data.from}` : data.to ? `through ${data.to}` : "all dates";
-  const lines = [`${data.title} (${range}):`];
+  const only = [data.customer ? `customer ${quoteUntrusted(data.customer)}` : "", data.product ? `product ${quoteUntrusted(data.product)}` : ""].filter(Boolean).join(", ");
+  const lines = [`${data.title} (${range}${only ? `, only ${only}` : ""}):`];
   for (const section of data.sections) {
     if (section.error) {
       lines.push(`- ${section.title}: Error — ${section.error}`);
@@ -176,7 +182,7 @@ export const registerDashboardTools: Register = (server, { tenant, inTenant }) =
     outputSchema: dashboardOutputSchema,
     annotations: readOnly,
     _meta: widgetMeta("dashboard"),
-  }, ({ title, from, to, sections }) => attempt("show_dashboard", unavailable, async () => {
+  }, ({ title, from, to, customer, product, sections }) => attempt("show_dashboard", unavailable, async () => {
     // Fill every section inside one tenant transaction, isolating each with a savepoint so one failure never hides the rest.
     const filled = await inTenant(async (query) => {
       const out: SectionOutput[] = [];
@@ -187,23 +193,23 @@ export const registerDashboardTools: Register = (server, { tenant, inTenant }) =
         await query(`SAVEPOINT ${savepoint}`);
         try {
           if (section.kind === "kpis") {
-            const items = await readSalesKpis(query, orgId, { from, to, metrics: section.metrics });
+            const items = await readSalesKpis(query, orgId, { from, to, metrics: section.metrics, customer, product });
             out.push({ kind: "kpis", title: heading, metrics: section.metrics, items });
           } else if (section.kind === "chart") {
-            const summary = await readSalesSummary(query, orgId, { groupBy: section.groupBy, from, to });
+            const summary = await readSalesSummary(query, orgId, { groupBy: section.groupBy, from, to, customer, product });
             out.push({ kind: "chart", title: heading, groupBy: section.groupBy, totalRevenue: summary.totalRevenue, rows: summary.rows });
           } else if (section.kind === "table") {
             const page = await listOrdersPage(query, orgId, {
               from,
               to,
-              customer: section.customer,
-              product: section.product,
+              customer: section.customer ?? customer,
+              product: section.product ?? product,
               limit: section.limit,
             });
             out.push({
               kind: "table",
               title: heading,
-              filters: tableFilters(section),
+              filters: tableFilters({ ...section, customer: section.customer ?? customer, product: section.product ?? product }),
               orders: page.orders,
               nextCursor: page.nextCursor,
             });
@@ -234,7 +240,7 @@ export const registerDashboardTools: Register = (server, { tenant, inTenant }) =
       return out;
     });
 
-    const data: DashboardOutput = { title, from: from ?? null, to: to ?? null, sections: filled };
+    const data: DashboardOutput = { title, from: from ?? null, to: to ?? null, customer: customer ?? null, product: product ?? null, sections: filled };
     return untrustedSuccess(formatText(data), data);
   }));
 };

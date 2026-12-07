@@ -194,6 +194,60 @@ describe("show_dashboard", () => {
     expect(text).toContain(untrustedDataNotice);
   });
 
+  it("applies a dashboard-wide customer or product filter to KPIs, chart and table alike", async () => {
+    const reply = await callTool(ada, "show_dashboard", {
+      title: "Harbor dashboard",
+      customer: "harbor",
+      sections: [
+        { kind: "kpis", metrics: ["revenue", "orders"] },
+        { kind: "chart", groupBy: "customer" },
+        { kind: "table", limit: 25 },
+      ],
+    });
+    expect(reply.isError, JSON.stringify(reply.content)).not.toBe(true);
+    const data = reply.structuredContent;
+    expect(data.customer).toBe("harbor");
+    expect(data.product).toBeNull();
+
+    const [harbor] = await sql(
+      `SELECT coalesce(round(sum(item.quantity * item.unit_price), 2), 0)::float8 AS revenue, count(DISTINCT order_id)::integer AS orders
+       FROM order_items AS item JOIN orders USING (org_id, order_id) JOIN customers USING (org_id, customer_id)
+       WHERE item.org_id = $1 AND orders.cancelled_at IS NULL AND strpos(lower(customers.name), 'harbor') > 0`,
+      [ada.orgId],
+    );
+    const [everyone] = await sql(
+      `SELECT round(sum(item.quantity * item.unit_price), 2)::float8 AS revenue
+       FROM order_items AS item JOIN orders USING (org_id, order_id) WHERE item.org_id = $1 AND orders.cancelled_at IS NULL`,
+      [ada.orgId],
+    );
+    // The KPIs describe Harbor only, not the whole company.
+    expect(Number(harbor.orders)).toBeGreaterThan(0);
+    expect(Number(harbor.revenue)).toBeLessThan(Number(everyone.revenue));
+    expect(data.sections[0].items.map((i: { value: number }) => i.value)).toEqual([Number(harbor.revenue), Number(harbor.orders)]);
+    // The chart has only Harbor's customers, and its total matches the KPIs.
+    expect(data.sections[1].totalRevenue).toBe(Number(harbor.revenue));
+    for (const row of data.sections[1].rows) expect(row.name.toLowerCase()).toContain("harbor");
+    // The table inherits the filter, and every order is Harbor's.
+    expect(data.sections[2].filters.customer).toBe("harbor");
+    expect(data.sections[2].orders.length).toBeGreaterThan(0);
+    for (const order of data.sections[2].orders) expect(order.customer.toLowerCase()).toContain("harbor");
+    expect(reply.content[0].text).toContain("only customer");
+
+    // A product filter limits the KPIs to that product's order lines.
+    const saffron = await callTool(ada, "show_dashboard", {
+      title: "Saffron dashboard",
+      product: "saffron",
+      sections: [{ kind: "kpis", metrics: ["revenue", "units"] }],
+    });
+    const [lines] = await sql(
+      `SELECT coalesce(round(sum(item.quantity * item.unit_price), 2), 0)::float8 AS revenue, coalesce(sum(item.quantity), 0)::float8 AS units
+       FROM order_items AS item JOIN orders USING (org_id, order_id) JOIN products USING (org_id, product_id)
+       WHERE item.org_id = $1 AND orders.cancelled_at IS NULL AND strpos(lower(products.name), 'saffron') > 0`,
+      [ada.orgId],
+    );
+    expect(saffron.structuredContent.sections[0].items.map((i: { value: number }) => i.value)).toEqual([Number(lines.revenue), Number(lines.units)]);
+  });
+
   it("never leaks another company's data, even without row-level security", async () => {
     const args = {
       title: "Isolation Check",

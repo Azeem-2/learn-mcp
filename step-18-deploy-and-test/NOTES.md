@@ -54,7 +54,8 @@ To let CI deploy, follow the comment at the top of `step-18.yml`. Until then it 
 | `GET /health` on production, 6 December 2026 | PASSED: HTTP 200, `{"status":"ok","version":"1.0.0"}` |
 | `TESTPLAN.md` setup checks and widget 1 (`orders-table`) in claude.ai and ChatGPT, 6 December 2026 | PASSED: sign-in, company picker (Test A's company) and tools loaded in both. "Show our recent orders in a table" called `list_orders` and drew the orders-table widget with the latest 10 orders (1253 to 1235) and a next page |
 | CI on GitHub (`.github/workflows/step-18.yml`), the typecheck, architecture and tests job | PASSED on 7 December 2026, after the push of commit 7a312dd (`ci-passing.png`). Its staging and production deploy jobs were skipped, because they run only when the repository variable `STEP_18_DEPLOY` is `true`, and it isn't set (deploys are run by hand with `npm run deploy`) |
-| The rest of `TESTPLAN.md`, Claude Desktop, evals, the practice rollback | NOT RUN |
+| Practice rollback on staging (`RELEASE.md` section 7) | PASSED on 8 December 2026. Staging ran version `e92f1229` and `/health` reported `1.0.0`. A temporary build reporting `1.0.1-rc.1` was uploaded (`b2616326`) and deployed at 100%, and `/health` reported `1.0.1-rc.1`. `wrangler rollback --env staging` went back to `e92f1229`, `/health` reported `1.0.0` again, and `npm run test:staging` PASSED afterwards. The version bump was never committed |
+| The rest of `TESTPLAN.md`, Claude Desktop, evals | NOT RUN |
 
 Two tests were changed after that full run, because they would have failed once the placeholders were replaced. Their file passes.
 
