@@ -1,0 +1,25 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": true,
+  "observability": {
+    "enabled": false
+  },
+  // Local development overrides this in .dev.vars. BETTER_AUTH_SECRET is a Wrangler secret.
+  "vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-04.translate-worker.workers.dev" },
+  "secrets": { "required": ["BETTER_AUTH_SECRET"] },
+  // Created for this step only (see NOTES.md).
+  "kv_namespaces": [
+    { "binding": "NOTES", "id": "eb4b2ea14e094e8f837de6a246c71628" }
+  ],
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "563f2044-2992-4d15-963b-d1b3b05f4ea7",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
