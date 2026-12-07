@@ -166,6 +166,18 @@ describe("show_inventory_dashboard", () => {
     expect(board.sections[2].items.every((i: { isLowStock: boolean }) => i.isLowStock)).toBe(true);
     expect(board.sections[3].orders.every((o: { status: string }) => o.status === "submitted")).toBe(true);
   });
+
+  it("names the category in a filtered stock table's heading and keeps that table to the category", async () => {
+    const reply = await callTool(ada, "show_inventory_dashboard", {
+      title: "Beverages",
+      sections: [{ kind: "stock_table", category: "Beverages", limit: 25 }],
+    });
+    expect(reply.isError).not.toBe(true);
+    const [table] = reply.structuredContent.sections;
+    expect(table.title).toBe("Stock levels in Beverages");
+    expect(table.items.length).toBeGreaterThan(0);
+    expect(table.items.every((i: { category: string }) => i.category === "Beverages")).toBe(true);
+  });
 });
 
 describe("catalog management (save_location, save_supplier, save_product)", () => {

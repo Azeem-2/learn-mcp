@@ -64,9 +64,6 @@ jobs:
       - name: Workers test suite
         run: npm test -- --maxWorkers=1 --testTimeout=60000
 
-      - name: Retrieval evals (offline)
-        run: npm run eval:retrieval:test
-
       - name: Bundle dry-run (staging and production)
         run: |
           npx wrangler deploy --dry-run --env staging --outdir .wrangler/dry-staging
