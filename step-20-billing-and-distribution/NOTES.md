@@ -2,7 +2,7 @@ https://learn-mcp-step-20.learn-mcp-azeem-2.workers.dev/mcp
 
 # Step 20 — Billing and distribution
 
-**Status:** DEPLOYED on 4 December 2026 (production only). Tested in Claude and ChatGPT on 6 December 2026 (`claude.png`, `chatgpt.png`). Stripe is connected in test mode.
+**Status:** DEPLOYED on 4 December 2026 (production only). Tested in Claude and ChatGPT on 6 and 7 December 2026 (`claude.png`, `claude-limit.png`, `chatgpt.png`, `chatgpt-limit.png`, `chatgpt-limit-2.png`, `claude-upgrade.png`, `chatgpt-upgrade.png`). Stripe is connected in test mode.
 
 ## For you to write
 
@@ -44,7 +44,8 @@ As in step 19, with the new step's names. Also:
 | A real Stripe test payment on the deployed server (6 December 2026) | PASSED. In a Stripe sandbox, `upgrade_plan` gave the admin a checkout link. Paying with test card 4242 made an active Team subscription, and the signed webhook moved the company to the Team plan. Stripe still listed one delivery of `checkout.session.completed` as pending, although the server had saved it; Stripe retries, and the server applies each event once |
 | Claude, 6 December 2026 | PASSED: "show my plan and this month's usage" called `get_my_plan`, which drew the "Plan and Monthly Usage" widget: Team plan, active, 30 of 5,000 calls used (0.6%), 4,970 left, and the plan table. The widget was blank right after the answer and drew when the chat was reopened |
 | ChatGPT, 6 December 2026 | PASSED: `get_my_plan` drew the "Plan and Monthly Usage" widget: Team plan, active, 30 of 5,000 calls used (0.6%), 4,970 left |
-| Reaching the usage limit, and an upgrade from inside the chat apps | NOT RUN. Lowering the limit needs a write to Neon, and the Neon connector here is read-only. The Stripe upgrade itself passed on 6 December 2026 (row above) |
+| Reaching the usage limit | PASSED on 7 December 2026: the company had used 30 calls on Team, so the Team limit was lowered to 32 in Neon's SQL Editor on the `step-20` branch (`UPDATE plans SET monthly_tool_calls = 32 WHERE plan_id = 'team'`). In Claude, two `list_orders` calls worked and the third was refused: "Monthly plan limit reached: your company has used 32 of 32 tool calls on the Team plan for 2026-12. Ask a company admin to run upgrade_plan (or check get_my_plan) to upgrade." (`claude-limit.png`). In ChatGPT, `list_orders` was refused with the same message, and `get_my_plan` still worked and showed 32 of 32 used (`chatgpt-limit.png`, `chatgpt-limit-2.png`). The limit was then set back to 5,000 and checked: Team 5,000, 32 used, 4,968 left |
+| An upgrade started from inside Claude and ChatGPT | PASSED on 7 December 2026, after one fix. The first two `upgrade_plan` calls (to Business) failed with "Could not start the plan upgrade right now". Stripe's request log showed why: the company already has a live Team subscription, so the server opens Stripe's billing portal, and Stripe refused (400) because the portal's "subscription update" feature was off. I turned on Upgrades and downgrades → Let customers switch plans in Stripe's customer portal settings (test mode) and added the Team and Business prices. The next call worked: Claude showed the URL prompt with a `billing.stripe.com` portal link (`claude-upgrade.png`). I chose Decline, the tool returned "Upgrade cancelled. Your company's plan did not change.", and `get_my_plan` still showed Team. In ChatGPT the same call returned the plain-link fallback: status `portal_created` with a `billing.stripe.com` portal link, shown as an "Open Stripe Billing Portal" button (`chatgpt-upgrade.png`). I didn't open either link, so the plan stayed on Team |
 
 ## Test in Claude and ChatGPT after deploying
 
