@@ -55,7 +55,11 @@ export function scopeForTool(name: string, annotations?: { readOnlyHint?: boolea
 }
 
 function classifyToolResult(result: unknown): AuditResult {
-  if (result === null || typeof result !== "object" || !("isError" in result) || !result.isError) return "ok";
+  if (result === null || typeof result !== "object") return "ok";
+  // A confirmation request (form elicitation or the two-call fallback) has done nothing yet, so it isn't "ok".
+  const structured = "structuredContent" in result ? result.structuredContent as { confirmationRequired?: unknown } | undefined : undefined;
+  if (("resultType" in result && result.resultType === "input_required") || structured?.confirmationRequired === true) return "pending";
+  if (!("isError" in result) || !result.isError) return "ok";
   const content = "content" in result && Array.isArray(result.content) ? result.content : [];
   const text = typeof content[0]?.text === "string" ? content[0].text : "";
   if (/^(403 Forbidden|Confirmation refused:|Action cancelled:)/.test(text)) return "refused";

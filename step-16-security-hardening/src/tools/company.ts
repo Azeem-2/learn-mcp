@@ -123,7 +123,7 @@ export const registerCompanyTools: Register = (server, context) => {
     description: "Read the company's append-only audit log of tool calls and background actions, newest first. Only company admins may use it. Entries contain actor, tool, result, requestId and time — never arguments or personal data.",
     inputSchema: z.strictObject({
       tool: auditToolFilterSchema.optional().describe("Filter by exact tool or background action name"),
-      result: auditResultSchema.optional().describe("Filter by outcome: ok, refused or error"),
+      result: auditResultSchema.optional().describe("Filter by outcome: ok, pending (waiting for the user to confirm), refused or error"),
       limit: z.int().min(1).max(100).default(25),
       cursor: auditCursorSchema.optional().describe("nextCursor from the previous page"),
     }),

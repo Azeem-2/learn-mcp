@@ -110,6 +110,10 @@ describe("cancel_order and totals", () => {
     expect(confirmed.isError).not.toBe(true);
     expect(confirmed.structuredContent).toEqual({ orderId, cancelled: true });
 
+    // The audit log records the confirmation request as "pending" and only the confirmed call as "ok".
+    const cancelRows = (await callTool(ada, "list_audit_log", { tool: "cancel_order", limit: 10 })).structuredContent.entries as { result: string }[];
+    expect(cancelRows.slice(0, 2).map((row) => row.result)).toEqual(["ok", "pending"]);
+
     // get_order shows cancelled: true, while list_orders and totals leave the cancelled order out.
     expect((await callTool(ada, "get_order", { orderId })).structuredContent.order.cancelled).toBe(true);
     const listed = (await callTool(ada, "list_orders", { limit: 25 })).structuredContent.orders as { orderId: number }[];

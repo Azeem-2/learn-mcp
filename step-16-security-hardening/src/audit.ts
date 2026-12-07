@@ -2,7 +2,8 @@ import { z } from "zod";
 import type { Query, TenantOptions } from "./database";
 import { inTenantDatabase, tenantRoute } from "./tenant";
 
-export const auditResultSchema = z.enum(["ok", "refused", "error"]);
+// "pending" means the tool only asked the user to confirm; nothing was changed yet.
+export const auditResultSchema = z.enum(["ok", "pending", "refused", "error"]);
 export type AuditResult = z.infer<typeof auditResultSchema>;
 
 export const auditEntrySchema = z.strictObject({
